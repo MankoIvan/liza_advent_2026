@@ -3,6 +3,9 @@ import type { FormEvent, ReactNode } from 'react'
 import { readAccess, saveAccess, verifyPassword } from '../../access'
 import type { AccessRole } from '../../access'
 import { calendarTitle } from '../../calendar'
+import welcomePostcard from '../../assets/welcome-postcard.jpg'
+import { CalendarDialog } from '../CalendarDialog'
+import { PrimaryButton } from '../CalendarDialog/styles'
 import * as S from './styles'
 
 type Props = {
@@ -21,6 +24,8 @@ export function AuthGate({ initialPassword, children }: Props) {
   const [attempt, setAttempt] = useState<Attempt | null>(
     () => initialPassword === null ? null : { password: initialPassword, automatic: true },
   )
+  const [welcome, setWelcome] = useState(false)
+  const [opening, setOpening] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -30,6 +35,8 @@ export function AuthGate({ initialPassword, children }: Props) {
     verifyPassword(attempt.password).then((verifiedRole) => {
       if (cancelled) return
       saveAccess(verifiedRole)
+      setOpening(Boolean(verifiedRole) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setWelcome(Boolean(verifiedRole))
       setRole(verifiedRole)
       setAttempt(null)
       setPassword('')
@@ -52,34 +59,55 @@ export function AuthGate({ initialPassword, children }: Props) {
     setAttempt({ password, automatic: false })
   }
 
-  if (role) return children(role)
-
   return (
-    <S.Page>
-      <S.Form onSubmit={submitPassword} method="post" aria-busy={attempt !== null}>
-        <h1>{calendarTitle}</h1>
-        <S.Field>
-          <label htmlFor="access-password">Пароль</label>
-          <S.Input
-            id="access-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            readOnly={attempt !== null}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? 'access-error' : undefined}
-            onChange={(event) => {
-              setPassword(event.target.value)
-              setError('')
-            }}
-          />
-        </S.Field>
-        {error && <S.Error id="access-error" role="alert">{error}</S.Error>}
-        <S.Submit type="submit" disabled={attempt !== null}>
-          {attempt ? 'Проверяем пароль…' : 'Войти'}
-        </S.Submit>
-      </S.Form>
-    </S.Page>
+    <>
+      {role && <div inert={opening}>{children(role)}</div>}
+      {role && welcome && !opening && (
+        <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
+          <S.WelcomePicture src={welcomePostcard} alt="Снегирь с письмом на заснеженной ветке у освещённого дома" />
+          <h2 id="dialog-title">Лиза, это тебе!</h2>
+          <S.WelcomeSubtitle>Твой адвент-календарь на 15 окошек</S.WelcomeSubtitle>
+          <p>
+            С 17 декабря и до самого Нового года
+            открывай по окошку в нашей зимней гостиной. За каждым — игра и маленький сюрприз.
+          </p>
+          <p>Пусть эти две недели с календарём пройдут тепло и весело. Обнимаю!</p>
+          <PrimaryButton type="button" data-initial-focus onClick={() => setWelcome(false)}>
+            К календарю
+          </PrimaryButton>
+        </CalendarDialog>
+      )}
+      {(!role || opening) && <S.Page data-opening={opening} aria-hidden={opening || undefined}>
+        <S.Pocket aria-hidden="true" onAnimationEnd={() => setOpening(false)} />
+        <S.Flap aria-hidden="true" />
+        <S.Form aria-label={calendarTitle} inert={opening} onSubmit={submitPassword} method="post" aria-busy={attempt !== null}>
+          <S.Field>
+            {Array.from({ length: 6 }, (_, index) => (
+              <S.Segment key={index} aria-hidden="true" data-current={index === Math.min(password.length, 5)}>
+                {index < password.length ? '•' : ''}
+              </S.Segment>
+            ))}
+            <S.Input
+              aria-label="Пароль"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              readOnly={attempt !== null}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? 'access-error' : undefined}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                setError('')
+              }}
+            />
+          </S.Field>
+          {error && <S.Error id="access-error" role="alert">{error}</S.Error>}
+          <S.Submit type="submit" disabled={attempt !== null}>
+            {attempt ? 'Проверяем пароль…' : 'Открыть конверт'}
+          </S.Submit>
+        </S.Form>
+      </S.Page>}
+    </>
   )
 }

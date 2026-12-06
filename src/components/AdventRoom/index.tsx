@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
-import { calendarTitle, calendarYear, decemberDate, defaultSparkCount, firstDate, windowPositions } from '../../calendar'
+import { decemberDate, defaultSparkCount, windowPositions } from '../../calendar'
 import { dayConfig } from '../../dayConfig'
 import * as S from './styles'
 
@@ -29,11 +29,6 @@ const sparks = Array.from({ length: defaultSparkCount }, (_, index) => {
 export function AdventRoom({ activeDay, wonDays, onOpenDay }: Props) {
   return (
     <S.Root>
-      <S.Heading>
-        <h1>{calendarTitle}</h1>
-        <p>{firstDate}–{decemberDate(windowPositions.length)} декабря <span aria-hidden="true">·</span> {calendarYear}</p>
-      </S.Heading>
-
       <S.Scene aria-label="Адвент-календарь в гостиной">
         <S.SceneImage
           src={room}
@@ -96,19 +91,6 @@ export function AdventRoom({ activeDay, wonDays, onOpenDay }: Props) {
           })}
         </S.Windows>
       </S.Scene>
-
-      <S.Caption>
-        {activeDay === 0 ? (
-          <p>Первое окошко откроется {firstDate} декабря.</p>
-        ) : (
-          <>
-            <p>{activeDay} из {windowPositions.length} окошек доступно</p>
-            <S.DayButton type="button" onClick={() => onOpenDay(activeDay)}>
-              Открыть окошко дня
-            </S.DayButton>
-          </>
-        )}
-      </S.Caption>
     </S.Root>
   )
 }

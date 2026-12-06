@@ -25,45 +25,14 @@ const twinkle = keyframes`
 `
 
 export const Root = styled.main`
-  width: min(1160px, calc(100% - 64px));
-  margin-inline: auto;
-
-  @media (max-width: 680px) {
-    width: min(100% - 26px, 590px);
-  }
-`
-
-export const Heading = styled.header`
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px 24px;
-  padding: 23px 0 17px;
-
-  h1 {
-    font: 400 clamp(34px, 4.3vw, 63px)/.98 Georgia, serif;
-    letter-spacing: -.032em;
-  }
-
-  p {
-    color: #d1c39f;
-    font-size: 14px;
-    white-space: nowrap;
-  }
-
-  @media (max-width: 680px) {
-    flex-wrap: wrap;
-    padding: 15px 0 13px;
-    gap: 5px 17px;
-
-    h1 { font-size: clamp(33px, 8.5vw, 44px); }
-  }
+  --gutter: clamp(4px, 0.7vw, 10px);
+  padding: var(--gutter);
 `
 
 export const Scene = styled.section`
   position: relative;
   isolation: isolate;
-  height: clamp(565px, 75svh, 740px);
+  height: max(420px, calc(100svh - 2 * var(--gutter)));
   background: #32251a;
   box-shadow: 0 16px 46px #080b08b0;
 
@@ -76,7 +45,7 @@ export const Scene = styled.section`
   }
 
   @media (max-width: 680px) {
-    height: clamp(505px, 71svh, 660px);
+    min-height: 505px;
   }
 `
 
@@ -229,30 +198,4 @@ export const Lock = styled.svg`
   width: 13px;
   height: 13px;
   stroke-width: 1.4;
-`
-
-export const Caption = styled.footer`
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px 24px;
-  padding: 12px 0 22px;
-  color: #d1c39f;
-  font-size: 14px;
-
-  @media (max-width: 680px) {
-    gap: 9px;
-    padding-top: 7px;
-    font-size: 13px;
-  }
-`
-
-export const DayButton = styled.button`
-  min-height: 44px;
-  padding: 8px 0;
-  border: 0;
-  color: var(--gold);
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 `
