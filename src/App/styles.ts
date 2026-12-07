@@ -1,4 +1,4 @@
-import { createGlobalStyle } from 'styled-components'
+import styled, { createGlobalStyle } from 'styled-components'
 
 export const GlobalStyle = createGlobalStyle`
   :root {
@@ -19,4 +19,20 @@ export const GlobalStyle = createGlobalStyle`
   button:focus-visible { outline: 3px solid #ffdf98; outline-offset: 4px; }
   button, img { -webkit-tap-highlight-color: transparent; }
   h1, h2, p, figure { margin: 0; }
+`
+
+export const ViewButton = styled.button`
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  left: clamp(12px, 2vw, 32px);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  border: 1px solid #c6a671;
+  border-radius: 6px;
+  background: #24291f;
+  &:hover { background: #394334; }
 `

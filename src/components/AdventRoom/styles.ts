@@ -7,23 +7,6 @@ const float = keyframes`
   80% { transform: translate(-1px, 1px); }
 `
 
-const twinkle = keyframes`
-  0%, 30%, 72%, 100% {
-    opacity: 0;
-    transform: translateY(2px) scale(.5);
-  }
-
-  48% {
-    opacity: .9;
-    transform: translateY(-2px) scale(1);
-  }
-
-  71% {
-    opacity: 0;
-    transform: translateY(-5px) scale(.6);
-  }
-`
-
 export const Root = styled.main`
   --gutter: clamp(4px, 0.7vw, 10px);
   padding: var(--gutter);
@@ -85,7 +68,7 @@ export const WindowButton = styled.button`
   font: 400 25px/1 Georgia, serif;
   font-variant-numeric: lining-nums;
 
-  &[data-state='available'] { border-color: #e9c783; }
+  &[data-state='available'] { background: #100e0ca8; border-color: #e9c783; }
 
   &[data-state='done'] {
     background: #324333;
@@ -167,30 +150,6 @@ export const WindowButton = styled.button`
 
     &:enabled:hover,
     &:focus-visible { animation-play-state: paused; }
-  }
-`
-
-export const Sparks = styled.span`
-  display: none;
-
-  @media (prefers-reduced-motion: no-preference) {
-    display: block;
-    position: absolute;
-    inset: -10px;
-    pointer-events: none;
-
-    > span {
-      position: absolute;
-      left: var(--spark-x);
-      top: var(--spark-y);
-      width: var(--spark-size);
-      height: var(--spark-size);
-      translate: -50% -50%;
-      background: #ffe3a8;
-      clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-      opacity: 0;
-      animation: ${twinkle} var(--spark-duration) ease-in-out var(--spark-delay) infinite;
-    }
   }
 `
 

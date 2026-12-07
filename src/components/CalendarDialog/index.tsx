@@ -5,7 +5,7 @@ import * as S from './styles'
 type Props = {
   children: ReactNode
   onClose: () => void
-  screen: 'day' | 'hint' | 'welcome'
+  screen: 'day' | 'postcard' | 'welcome'
 }
 
 export function CalendarDialog({ children, onClose, screen }: Props) {

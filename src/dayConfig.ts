@@ -1,33 +1,43 @@
-type DayConfig = {
-  gameTitle: string
-  hint?: {
-    text: string
-  }
+import { Game } from './games'
+
+export type PostcardContent = {
+  title: string
+  description: string
+  hint?: string
 }
 
-// shortcut: all days use the demo game until the final games are assigned.
-const gameTitle = 'Найди пару'
+type DayConfig = {
+  game: Game
+  postcard: PostcardContent
+}
+
+const postcard = {
+  title: 'Лиза, с первым снегом!',
+  description: 'Пусть в декабре у тебя будет побольше таких вечеров: можно укутаться в плед, открыть книгу и никуда не спешить.',
+}
+
+const memory = { game: Game.Memory, postcard }
 
 export const dayConfig: Readonly<Partial<Record<number, DayConfig>>> = {
   1: {
-    gameTitle,
-    hint: { text: 'Загляни на книжную полку — за любимой книгой.' },
+    game: Game.Snake,
+    postcard: { ...postcard, hint: 'Загляни на книжную полку — за любимой книгой.' },
   },
   2: {
-    gameTitle,
-    hint: { text: 'Посмотри под пледом на кресле.' },
+    ...memory,
+    postcard: { ...postcard, hint: 'Посмотри под пледом на кресле.' },
   },
-  3: { gameTitle },
-  4: { gameTitle },
-  5: { gameTitle },
-  6: { gameTitle },
-  7: { gameTitle },
-  8: { gameTitle },
-  9: { gameTitle },
-  10: { gameTitle },
-  11: { gameTitle },
-  12: { gameTitle },
-  13: { gameTitle },
-  14: { gameTitle },
-  15: { gameTitle },
+  3: memory,
+  4: memory,
+  5: memory,
+  6: memory,
+  7: memory,
+  8: memory,
+  9: memory,
+  10: memory,
+  11: memory,
+  12: memory,
+  13: memory,
+  14: memory,
+  15: memory,
 }

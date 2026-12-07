@@ -1,5 +1,4 @@
 import styled, { keyframes } from 'styled-components'
-import { BackButton, Title as GameTitle } from '../GamePage/styles'
 
 const reveal = keyframes`
   from { clip-path: inset(0 0 92%); translate: 0 9px; }
@@ -33,16 +32,7 @@ export const Card = styled.figure`
   }
 `
 
-export const Title = styled(GameTitle)`
+export const Title = styled.h2`
   margin: 4px 0 8px;
   font-size: clamp(27px, 5vw, 44px);
-`
-
-export const RewardNote = styled.p`
-  margin-top: 12px;
-  color: #e4d5b0;
-`
-
-export const RewardButton = styled(BackButton)`
-  margin-top: 14px;
 `

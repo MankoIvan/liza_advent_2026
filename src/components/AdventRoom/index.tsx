@@ -1,32 +1,18 @@
 import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
-import { decemberDate, defaultSparkCount, windowPositions } from '../../calendar'
+import { decemberDate, windowPositions } from '../../calendar'
 import { dayConfig } from '../../dayConfig'
+import { DaySparks } from '../DaySparks'
 import * as S from './styles'
 
 type Props = {
+  currentDay: number
   activeDay: number
   wonDays: ReadonlySet<number>
   onOpenDay: (day: number) => void
 }
 
-const sparks = Array.from({ length: defaultSparkCount }, (_, index) => {
-  const angle = 2 * Math.PI * (index + Math.random()) / defaultSparkCount
-  const x = Math.cos(angle)
-  const y = Math.sin(angle)
-  const radius = (42 + Math.random() * 6) / Math.max(Math.abs(x), Math.abs(y))
-  const duration = 4 + Math.random() * 3
-
-  return {
-    '--spark-x': `${50 + x * radius}%`,
-    '--spark-y': `${50 + y * radius}%`,
-    '--spark-size': `${7.5 + Math.random() * 7.5}px`,
-    '--spark-duration': `${duration}s`,
-    '--spark-delay': `-${Math.random() * duration}s`,
-  } as CSSProperties
-})
-
-export function AdventRoom({ activeDay, wonDays, onOpenDay }: Props) {
+export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props) {
   return (
     <S.Root>
       <S.Scene aria-label="Адвент-календарь в гостиной">
@@ -65,8 +51,8 @@ export function AdventRoom({ activeDay, wonDays, onOpenDay }: Props) {
               )
             }
 
-            const isMain = day === activeDay
-            const completed = wonDays.has(day) || config.hint !== undefined
+            const completed = wonDays.has(day)
+            const isMain = day === currentDay && !completed
 
             return (
               <S.WindowButton
@@ -74,16 +60,14 @@ export function AdventRoom({ activeDay, wonDays, onOpenDay }: Props) {
                 type="button"
                 style={style}
                 data-state={isMain ? 'today' : completed ? 'done' : 'available'}
-                aria-label={`${decemberDate(day)} декабря, игра дня`}
+                aria-label={`${decemberDate(day)} декабря, ${completed ? 'игра пройдена' : isMain ? 'сегодня' : 'играть'}`}
                 onClick={() => onOpenDay(day)}
               >
                 {day}
                 {isMain && (
                   <>
                     <small>{decemberDate(day)} дек.</small>
-                    <S.Sparks aria-hidden="true">
-                      {sparks.map((style, index) => <span key={index} style={style} />)}
-                    </S.Sparks>
+                    <DaySparks />
                   </>
                 )}
               </S.WindowButton>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Title } from '../GamePage/styles'
+import { BackButton, Title } from '../GamePage/styles'
 import { MemoryTimes } from '../MemoryTimes'
 import * as S from './styles'
 
@@ -21,12 +21,15 @@ function shuffleDeck() {
 }
 
 type Props = {
+  previewPostcard: boolean
   title: string
   bestTime: number | null
-  onWin: (elapsed: number) => void
+  onWin: (elapsed: number) => boolean
+  onPostcard?: () => void
 }
 
-export function MemoryGame({ title, bestTime, onWin }: Props) {
+export function MemoryGame({ previewPostcard, title, bestTime, onWin, onPostcard }: Props) {
+  const [isRecord, setIsRecord] = useState(false)
   const [deck] = useState(shuffleDeck)
   const [selected, setSelected] = useState<number[]>([])
   const [matched, setMatched] = useState<number[]>([])
@@ -58,7 +61,10 @@ export function MemoryGame({ title, bestTime, onWin }: Props) {
       setMatched(nextMatched)
       setSelected([])
       if (nextMatched.length === deck.length) {
-        onWin(Math.floor((pressedAt - (startedAt ?? pressedAt)) / 100))
+        const finalTime = Math.floor((pressedAt - (startedAt ?? pressedAt)) / 100)
+        setStartedAt(null)
+        setElapsed(finalTime)
+        setIsRecord(onWin(finalTime))
       }
     } else {
       setSelected([...selected, index])
@@ -69,7 +75,7 @@ export function MemoryGame({ title, bestTime, onWin }: Props) {
     <>
       <Title id="game-page-title">{title}</Title>
       <S.Instructions>Переворачивай по две карточки и найди все три пары.</S.Instructions>
-      <MemoryTimes elapsed={elapsed} best={bestTime} />
+      <MemoryTimes elapsed={elapsed} best={bestTime} isRecord={isRecord} />
       <S.Board>
         {deck.map((symbol, index) => {
           const isMatched = matched.includes(index)
@@ -92,6 +98,9 @@ export function MemoryGame({ title, bestTime, onWin }: Props) {
       <S.Status role="status">
         {selected.length === 2 ? 'Карточки разные.' : `Найдено ${matched.length / 2} из ${symbols.length} пар`}
       </S.Status>
+      {onPostcard && (previewPostcard || matched.length === deck.length) && (
+        <BackButton type="button" onClick={onPostcard}>Открыть открытку</BackButton>
+      )}
     </>
   )
 }

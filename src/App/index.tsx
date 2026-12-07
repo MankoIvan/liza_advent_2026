@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'react'
 import type { AccessRole } from '../access'
-import { decemberDate, defaultPreviewDay, getAvailableDay, windowPositions } from '../calendar'
+import { decemberDate, defaultPreviewDay, getCalendarDays, windowPositions } from '../calendar'
 import { AdventRoom } from '../components/AdventRoom'
 import { CalendarDialog } from '../components/CalendarDialog'
-import { DateText, PrimaryButton } from '../components/CalendarDialog/styles'
+import { PrimaryButton } from '../components/CalendarDialog/styles'
 import { DayPreview } from '../components/DayPreview'
 import { GamePage } from '../components/GamePage'
 import { MemoryGame } from '../components/MemoryGame'
-import { MemoryTimes } from '../components/MemoryTimes'
+import { readSnakeRecord, saveSnakeRecord } from '../components/SnakeGame/record'
+import { target } from '../components/SnakeGame/game'
+import { SnakeGame } from '../components/SnakeGame'
 import { Postcard } from '../components/Postcard'
+import { CalendarIcon } from '../components/CalendarIcon'
+import { DayList } from '../components/DayList'
+import { ViewButton } from './styles'
+import { Game, gameTitles } from '../games'
 import { dayConfig } from '../dayConfig'
 import { readMemoryRecord, saveMemoryRecord } from '../memoryRecord'
-
-type Screen = {
-  kind: 'day' | 'hint'
-  day: number
-}
-
-type GameView = 'game' | 'postcard'
 
 function progressKey(day: number) {
   return `advent-preview-day-${day}`
@@ -36,24 +35,19 @@ function readProgress() {
 }
 
 export default function App({ role }: { role: AccessRole }) {
-  const [activeDay] = useState(() => {
-    if (role === 'admin') return windowPositions.length
+  const [{ currentDay, availableDay }] = useState(() => {
+    if (role === 'admin') return { currentDay: windowPositions.length, availableDay: windowPositions.length }
     const override = import.meta.env.DEV
       ? new URLSearchParams(window.location.search).get('day') ?? String(defaultPreviewDay)
       : null
-    return getAvailableDay(new Date(), override)
+    return getCalendarDays(new Date(), override)
   })
   const [wonDays, setWonDays] = useState(readProgress)
+  const [snakeBest, setSnakeBest] = useState(readSnakeRecord)
   const [memoryBest, setMemoryBest] = useState(readMemoryRecord)
-  const [lastRun, setLastRun] = useState<{ day: number; elapsed: number; isRecord: boolean } | null>(null)
-  const [screen, setScreen] = useState<Screen | null>(null)
   const [hash, setHash] = useState(() => window.location.hash)
-  const selectedDay = screen ? dayConfig[screen.day] : undefined
-  const hint = selectedDay?.hint
-
   useEffect(() => {
     function syncHash() {
-      setScreen(null)
       setHash(window.location.hash)
     }
 
@@ -61,17 +55,21 @@ export default function App({ role }: { role: AccessRole }) {
     return () => window.removeEventListener('popstate', syncHash)
   }, [])
 
-  function openDay(day: number) {
-    const config = dayConfig[day]
-    if (!config || day > activeDay) return
-    setScreen({ kind: role === 'admin' && config.hint ? 'hint' : 'day', day })
+  const listView = hash === '#list' || Boolean(hash && window.history.state?.fromList)
+
+  function toggleView() {
+    const nextHash = listView ? '' : '#list'
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + nextHash)
+    setHash(nextHash)
   }
 
-  function openGamePage(kind: GameView, day: number) {
+  function navigate(kind: 'day' | 'game' | 'postcard', day: number) {
     const nextHash = `#${kind}-${day}`
-    window.history.pushState({ fromCalendar: true }, '', nextHash)
-    setScreen(null)
-    setLastRun(null)
+    if (selectedDay) {
+      window.history.replaceState(window.history.state, '', nextHash)
+    } else {
+      window.history.pushState({ fromCalendar: true, fromList: listView }, '', nextHash)
+    }
     setHash(nextHash)
   }
 
@@ -84,50 +82,48 @@ export default function App({ role }: { role: AccessRole }) {
     }
   }
 
-  function completeGame(day: number, elapsed: number) {
-    const { best, isRecord } = saveMemoryRecord(elapsed, memoryBest)
-    setMemoryBest(best)
-    setLastRun({ day, elapsed, isRecord })
+  function markWon(day: number) {
     setWonDays((previous) => new Set(previous).add(day))
     try {
       localStorage.setItem(progressKey(day), 'won')
     } catch {
       // The result remains available during this visit.
     }
-    const nextHash = `#postcard-${day}`
-    window.history.replaceState(window.history.state, '', nextHash)
-    setHash(nextHash)
   }
 
-  function closeDialog() {
-    setScreen(null)
+  const route = /^#(game|postcard|day)-(\d+)$/.exec(hash)
+  const day = Number(route?.[2])
+  const selectedDay = day <= availableDay ? dayConfig[day] : undefined
+  const completed = wonDays.has(day)
+  function canOpenPostcard(day: number) {
+    return day <= availableDay && (role === 'admin' || wonDays.has(day))
   }
+  const openPostcard = canOpenPostcard(day) ? () => navigate('postcard', day) : undefined
+  const showingPostcard = route?.[1] === 'postcard' && openPostcard !== undefined
 
-  const route = /^#(game|postcard)-(\d+)$/.exec(hash)
-  const gameDay = Number(route?.[2])
-  const gameConfig = dayConfig[gameDay]
-
-  if (gameConfig && gameDay <= activeDay && (route?.[1] === 'game' || wonDays.has(gameDay))) {
-    const showingPostcard = route?.[1] === 'postcard'
-
+  if (selectedDay && route?.[1] === 'game') {
     return (
-      <GamePage key={hash} date={decemberDate(gameDay)} onBack={returnToCalendar}>
-        {showingPostcard ? (
-          <Postcard
-            hint={gameConfig.hint?.text}
-            result={memoryBest !== null ? (
-              <MemoryTimes
-                elapsed={lastRun?.day === gameDay ? lastRun.elapsed : undefined}
-                best={memoryBest}
-                isRecord={lastRun?.day === gameDay && lastRun.isRecord}
-              />
-            ) : undefined}
+      <GamePage key={hash} backLabel={listView ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>
+        {selectedDay.game === Game.Snake ? (
+          <SnakeGame
+            completed={completed}
+            best={Math.max(snakeBest, completed ? target : 0)}
+            onRecord={score => setSnakeBest(saveSnakeRecord(score))}
+            onWin={() => markWon(day)}
+            onPostcard={openPostcard}
           />
         ) : (
           <MemoryGame
-            title={gameConfig.gameTitle}
+            title={gameTitles[selectedDay.game]}
+            previewPostcard={role === 'admin'}
             bestTime={memoryBest}
-            onWin={(elapsed) => completeGame(gameDay, elapsed)}
+            onPostcard={openPostcard}
+            onWin={elapsed => {
+              const { best, isRecord } = saveMemoryRecord(elapsed, memoryBest)
+              setMemoryBest(best)
+              markWon(day)
+              return isRecord
+            }}
           />
         )}
       </GamePage>
@@ -136,33 +132,31 @@ export default function App({ role }: { role: AccessRole }) {
 
   return (
     <>
-      <AdventRoom activeDay={activeDay} wonDays={wonDays} onOpenDay={openDay} />
-
-      {screen && selectedDay && (
-        <CalendarDialog screen={screen.kind} onClose={closeDialog}>
-          {screen.kind === 'day' && (
-            <DayPreview
-              gameTitle={selectedDay.gameTitle}
-              date={decemberDate(screen.day)}
-              completed={wonDays.has(screen.day) || hint !== undefined}
-              onPlay={() => openGamePage('game', screen.day)}
-              onGift={hint !== undefined ? () => setScreen({ kind: 'hint', day: screen.day }) : undefined}
-              onPostcard={wonDays.has(screen.day) ? () => openGamePage('postcard', screen.day) : undefined}
-            />
-          )}
-          {screen.kind === 'hint' && (
+      <ViewButton type="button" onClick={toggleView} aria-label={listView ? 'В гостиную' : 'Список дней'} title={listView ? 'В гостиную' : 'Список дней'}>
+        <CalendarIcon name={listView ? 'room' : 'list'} />
+      </ViewButton>
+      {listView ? (
+        <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays}
+          onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} />
+      ) : (
+        <AdventRoom activeDay={availableDay} currentDay={currentDay} wonDays={wonDays} onOpenDay={day => navigate('day', day)} />
+      )}
+      {selectedDay && (
+        <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
+          {showingPostcard ? (
             <>
-              <h2 id="dialog-title">Где искать подарок</h2>
-              <DateText>{decemberDate(screen.day)} декабря</DateText>
-              <p>{hint?.text}</p>
-              <PrimaryButton
-                type="button"
-                onClick={() => setScreen({ kind: 'day', day: screen.day })}
-                data-initial-focus
-              >
-                К игре дня
-              </PrimaryButton>
+              <Postcard {...selectedDay.postcard} />
+              <PrimaryButton type="button" onClick={() => navigate('day', day)}>К карточке дня</PrimaryButton>
             </>
+          ) : (
+            <DayPreview
+              day={day}
+              gameTitle={gameTitles[selectedDay.game]}
+              date={decemberDate(day)}
+              completed={completed}
+              onPlay={() => navigate('game', day)}
+              onPostcard={openPostcard}
+            />
           )}
         </CalendarDialog>
       )}

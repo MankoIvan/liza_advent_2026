@@ -37,16 +37,16 @@ const moscowDate = new Intl.DateTimeFormat('en', {
   day: 'numeric',
 })
 
-export function getAvailableDay(now: Date, override: string | null) {
+export function getCalendarDays(now: Date, override: string | null) {
   const total = windowPositions.length
   if (override !== null && /^\d+$/.test(override) && Number(override) <= total) {
-    return Number(override)
+    return { availableDay: Number(override), currentDay: Number(override) }
   }
 
   const { year, month, day } = Object.fromEntries(
     moscowDate.formatToParts(now).map(({ type, value }) => [type, Number(value)]),
   )
-  if (year > calendarYear) return total
-  if (year < calendarYear || month < 12) return 0
-  return Math.min(total, Math.max(0, day - firstDate + 1))
+  const currentDay = year === calendarYear && month === 12 && day >= firstDate
+    ? day - firstDate + 1 : 0
+  return { availableDay: year > calendarYear ? total : currentDay, currentDay }
 }

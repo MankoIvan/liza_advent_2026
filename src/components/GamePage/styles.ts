@@ -6,6 +6,9 @@ export const Page = styled.main`
   min-height: 100svh;
   padding-inline: clamp(16px, 5vw, 60px);
   outline: none;
+  &:has([data-snake-game]) { padding-inline: 6px; }
+  &:has([data-snake-game]) > header { min-height: 50px; }
+
 `
 
 export const Header = styled.header`
@@ -39,6 +42,7 @@ export const Content = styled.div`
   margin-inline: auto;
   padding-block: clamp(20px, 4svh, 40px);
   text-align: center;
+  &:has([data-snake-game]) { align-content: start; padding-block: 8px; }
 `
 
 export const Title = styled.h1`
