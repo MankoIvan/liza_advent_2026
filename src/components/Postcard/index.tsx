@@ -1,20 +1,19 @@
-import postcard from '../../assets/postcard.jpg'
-import type { PostcardContent } from '../../dayConfig'
+import type { PostcardContent } from '../../calendar/days'
 import * as S from './styles'
 
-export function Postcard({ title, description, hint }: PostcardContent) {
+export function Postcard({ title, description, illustration, giftUrl }: PostcardContent) {
   return (
     <S.Card tabIndex={-1} data-initial-focus>
       <img
-        src={postcard}
-        alt="Еловая ветка, книга и золотая звезда у заснеженного окна"
+        src={illustration.src}
+        alt={illustration.alt}
         width={1040}
         height={693}
       />
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
         <p>{description}</p>
-        {hint && <p>{hint}</p>}
+        {giftUrl && <p><a href={giftUrl} target="_blank" rel="noopener noreferrer">Открыть подарок</a></p>}
       </figcaption>
     </S.Card>
   )

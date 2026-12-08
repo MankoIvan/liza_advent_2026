@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
-import { decemberDate, windowPositions } from '../../calendar'
-import { dayConfig } from '../../dayConfig'
+import { decemberDate } from '../../calendar/dates'
+import { days, dayNumbers } from '../../calendar/days'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
 
@@ -23,8 +23,8 @@ export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props)
           height={1024}
         />
         <S.Windows>
-          {windowPositions.map(([x, y, mobileX, mobileY], index) => {
-            const day = index + 1
+          {dayNumbers.map(day => {
+            const { desktop: [x, y], mobile: [mobileX, mobileY] } = days[day].window
             const style = {
               '--x': `${x}%`,
               '--y': `${y}%`,
@@ -32,8 +32,7 @@ export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props)
               '--my': `${mobileY}%`,
             } as CSSProperties
 
-            const config = dayConfig[day]
-            if (day > activeDay || !config) {
+            if (day > activeDay) {
               return (
                 <S.WindowButton
                   key={day}

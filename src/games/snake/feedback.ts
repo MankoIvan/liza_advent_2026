@@ -1,13 +1,14 @@
-type Sound = 'turn' | 'chocolate' | 'soap'
+type Sound = 'turn' | 'chocolate' | 'soap' | 'lost'
 
 export function playSound(context: AudioContext | null, sound: Sound) {
   if (context?.state !== 'running') return
   const notes = {
+    lost: [392, 311.13, 293.66, 196],
     turn: [420],
     chocolate: [659, 831, 988],
     soap: [247, 175, 123],
   }[sound]
-  const length = sound === 'turn' ? 0.045 : 0.12
+  const length = { turn: 0.045, chocolate: 0.12, soap: 0.12, lost: 0.28 }[sound]
   notes.forEach((frequency, i) => {
     const start = context.currentTime + i * length * 0.7
     const tone = context.createOscillator()

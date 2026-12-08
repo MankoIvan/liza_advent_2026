@@ -1,5 +1,5 @@
 import styled, { keyframes } from 'styled-components'
-import face from '../../assets/snake/face.jpg'
+import face from './assets/face.jpg'
 import { size } from './game'
 
 export const Game = styled.section`
@@ -14,10 +14,11 @@ export const Game = styled.section`
 
 export const Heading = styled.header`
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   h1 { font: 400 clamp(36px, 7vw, 56px)/1 Georgia, serif; }
-  div { display: flex; gap: 10px; align-items: baseline; }
+  min-height: 48px; gap: 6px;
+  div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; align-items: center; }
   small { color: #e4d5b0; }
   output[data-completed="true"] { color: #a6e7b6; }
   output { color: var(--gold); font: 500 20px Georgia, serif; font-variant-numeric: tabular-nums; }
@@ -58,18 +59,10 @@ export const Cell = styled.div`
   }
 `
 
-const drain = keyframes`
-  from { stroke-dashoffset: var(--elapsed); }
-  to { stroke-dashoffset: calc(var(--elapsed) + 1px); }
-`
-
 export const Countdown = styled.svg`
   position: absolute; inset: 0; width: 100%; height: 100%;
   transform: rotate(-90deg); fill: none; stroke: var(--gold); stroke-width: 1.5;
-  circle { stroke-dashoffset: var(--elapsed); }
-  @media (prefers-reduced-motion: no-preference) {
-    circle { animation: ${drain} 1s linear forwards; }
-  }
+
 `
 
 const chew = keyframes`
@@ -87,7 +80,7 @@ export const Face = styled.div`
   @media (prefers-reduced-motion: reduce) { &[data-playing] span:last-child { animation: none; } }
 `
 
-export const PostcardButton = styled.button`
+export const Secondary = styled.button`
   justify-self: center; padding: 8px 12px; min-height: 44px;
   background: transparent; border: 1px solid #aa915e; color: var(--gold); border-radius: 4px;
 `
@@ -96,4 +89,71 @@ export const Legend = styled.div`
   display: flex; justify-content: center; gap: 24px; color: var(--paper);
   span { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
   img { width: auto; height: 26px; }
+`
+
+const pickupFade = keyframes`
+  0%, 35% { opacity: 1; }
+  to { opacity: 0; }
+`
+
+const pickupRise = keyframes`
+  from { transform: scale(.85); }
+  25% { transform: translateY(-6%) scale(1.12); }
+  to { transform: translateY(-35%); opacity: 0; }
+`
+
+export const Pickup = styled(Cell)`
+  z-index: 2;
+  color: #ffdaa0;
+  &[data-positive="false"] { color: #ffaea5; }
+  font: bold clamp(15px, 4vw, 23px) Georgia, serif;
+  text-shadow: 0 1px 3px #24160c, 1px 0 2px #24160c;
+  animation: ${pickupFade} 480ms both;
+  @media (prefers-reduced-motion: no-preference) { animation-name: ${pickupRise}; }
+`
+
+export const Milestone = styled.div`
+  position: absolute;
+  z-index: 2;
+  inset: 8px 0 auto;
+  margin: auto;
+  width: fit-content;
+  padding: 5px 14px;
+  pointer-events: none;
+  border: 1px solid #c8a871;
+  border-radius: 4px;
+  color: var(--gold);
+  background: var(--night);
+  font: 600 clamp(18px, 4vw, 24px) Georgia, serif;
+  animation: ${pickupFade} 1.8s both;
+`
+
+const revealResult = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`
+
+export const Overlay = styled.section`
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px;
+  text-align: center;
+  background: #101c16c9;
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-status="lost"] { animation: ${revealResult} 160ms ease-out 450ms backwards; }
+  }
+  h2 {
+    max-width: 16ch;
+    color: var(--paper);
+    font: 400 clamp(26px, 7vw, 46px)/1.08 Georgia, serif;
+    text-wrap: balance;
+  }
+  p { color: var(--paper); }
+  button { min-width: 150px; }
+  button:first-of-type { margin-top: 8px; background: var(--gold); color: var(--ink); }
 `

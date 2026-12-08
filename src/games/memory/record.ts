@@ -1,21 +1,26 @@
 const recordKey = 'advent-record-memory'
 
+let sessionBest: number | null = null
+
 // Memory game scores are elapsed tenths of a second. Lower is better.
 export function readMemoryRecord(): number | null {
   try {
     const saved = localStorage.getItem(recordKey)
-    if (saved === null || !/^\d+$/.test(saved)) return null
-    const time = Number(saved)
-    return Number.isSafeInteger(time) ? time : null
+    if (saved !== null && /^\d+$/.test(saved)) {
+      const time = Number(saved)
+      if (Number.isSafeInteger(time)) sessionBest = Math.min(sessionBest ?? Infinity, time)
+    }
   } catch {
-    return null
+    // Storage is optional.
   }
+  return sessionBest
 }
 
-export function saveMemoryRecord(elapsed: number, sessionBest: number | null) {
-  const previous = Math.min(readMemoryRecord() ?? Infinity, sessionBest ?? Infinity)
+export function saveMemoryRecord(elapsed: number) {
+  const previous = readMemoryRecord() ?? Infinity
   if (elapsed >= previous) return { best: previous, isRecord: false }
 
+  sessionBest = elapsed
   try {
     localStorage.setItem(recordKey, String(elapsed))
   } catch {

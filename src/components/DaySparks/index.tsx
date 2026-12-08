@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
-import { defaultSparkCount } from '../../calendar'
 import { Sparks } from './styles'
+
+const defaultSparkCount = 20
 
 const sparks = Array.from({ length: defaultSparkCount }, (_, index) => {
   const angle = 2 * Math.PI * (index + Math.random()) / defaultSparkCount

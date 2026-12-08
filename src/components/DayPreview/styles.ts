@@ -1,5 +1,5 @@
 import styled from 'styled-components'
-import { PrimaryButton } from '../CalendarDialog/styles'
+import { PrimaryButton } from '../../ui/PrimaryButton'
 
 export const Actions = styled.div`
   display: flex;

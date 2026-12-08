@@ -1,5 +1,6 @@
 import brassLock from '../../assets/brass-lock.svg'
-import { DateText, PrimaryButton } from '../CalendarDialog/styles'
+import { DateText } from '../CalendarDialog/styles'
+import { PrimaryButton } from '../../ui/PrimaryButton'
 import * as S from './styles'
 
 type Props = {

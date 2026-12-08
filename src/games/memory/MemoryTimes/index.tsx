@@ -1,4 +1,4 @@
-import { formatMemoryTime } from '../../memoryRecord'
+import { formatMemoryTime } from '../record'
 import { Times } from './styles'
 
 type Props = {

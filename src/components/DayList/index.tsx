@@ -1,7 +1,7 @@
 import brassLock from '../../assets/brass-lock.svg'
-import { decemberDate } from '../../calendar'
-import { dayConfig } from '../../dayConfig'
-import { gameTitles } from '../../games'
+import { decemberDate } from '../../calendar/dates'
+import { days, dayNumbers } from '../../calendar/days'
+import { games } from '../../games/registry'
 import { CalendarIcon } from '../CalendarIcon'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
@@ -20,13 +20,12 @@ export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, on
     <S.Page>
       <h1>Дни календаря</h1>
       <S.List>
-        {Object.entries(dayConfig).map(([key, config]) => {
-          if (!config) return null
-          const day = Number(key)
+        {dayNumbers.map(day => {
+          const config = days[day]
           const locked = day > availableDay
           const won = !locked && wonDays.has(day)
           const postcardLocked = !canOpenPostcard(day)
-          const playLabel = won ? `Играть ещё в «${gameTitles[config.game]}»` : 'Играть'
+          const playLabel = won ? `Играть ещё в «${games[config.game].title}»` : 'Играть'
           return (
             <S.Row key={day} aria-disabled={locked} aria-current={day === currentDay ? 'date' : undefined}>
               {day === currentDay && !locked && !won && <DaySparks />}

@@ -1,6 +1,9 @@
+import { games } from '../registry'
+import type { GameProps } from '../types'
+import { readMemoryRecord, saveMemoryRecord } from './record'
 import { useEffect, useState } from 'react'
-import { BackButton, Title } from '../GamePage/styles'
-import { MemoryTimes } from '../MemoryTimes'
+import { BackButton, Title } from '../../components/GamePage/styles'
+import { MemoryTimes } from './MemoryTimes'
 import * as S from './styles'
 
 const symbols = [
@@ -20,15 +23,8 @@ function shuffleDeck() {
   return deck
 }
 
-type Props = {
-  previewPostcard: boolean
-  title: string
-  bestTime: number | null
-  onWin: (elapsed: number) => boolean
-  onPostcard?: () => void
-}
-
-export function MemoryGame({ previewPostcard, title, bestTime, onWin, onPostcard }: Props) {
+export default function MemoryGame({ onWin, onPostcard }: GameProps) {
+  const [bestTime, setBestTime] = useState(readMemoryRecord)
   const [isRecord, setIsRecord] = useState(false)
   const [deck] = useState(shuffleDeck)
   const [selected, setSelected] = useState<number[]>([])
@@ -64,7 +60,10 @@ export function MemoryGame({ previewPostcard, title, bestTime, onWin, onPostcard
         const finalTime = Math.floor((pressedAt - (startedAt ?? pressedAt)) / 100)
         setStartedAt(null)
         setElapsed(finalTime)
-        setIsRecord(onWin(finalTime))
+        const result = saveMemoryRecord(finalTime)
+        setBestTime(result.best)
+        setIsRecord(result.isRecord)
+        onWin()
       }
     } else {
       setSelected([...selected, index])
@@ -73,7 +72,7 @@ export function MemoryGame({ previewPostcard, title, bestTime, onWin, onPostcard
 
   return (
     <>
-      <Title id="game-page-title">{title}</Title>
+      <Title id="game-page-title">{games.memory.title}</Title>
       <S.Instructions>Переворачивай по две карточки и найди все три пары.</S.Instructions>
       <MemoryTimes elapsed={elapsed} best={bestTime} isRecord={isRecord} />
       <S.Board>
@@ -98,8 +97,8 @@ export function MemoryGame({ previewPostcard, title, bestTime, onWin, onPostcard
       <S.Status role="status">
         {selected.length === 2 ? 'Карточки разные.' : `Найдено ${matched.length / 2} из ${symbols.length} пар`}
       </S.Status>
-      {onPostcard && (previewPostcard || matched.length === deck.length) && (
-        <BackButton type="button" onClick={onPostcard}>Открыть открытку</BackButton>
+      {onPostcard && (
+        <BackButton type="button" onClick={() => onPostcard()}>Открыть открытку</BackButton>
       )}
     </>
   )

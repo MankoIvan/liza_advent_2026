@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { readAccess, saveAccess, verifyPassword } from '../../access'
 import type { AccessRole } from '../../access'
-import { calendarTitle } from '../../calendar'
+import { calendarTitle } from '../../calendar/dates'
 import welcomePostcard from '../../assets/welcome-postcard.jpg'
 import { CalendarDialog } from '../CalendarDialog'
-import { PrimaryButton } from '../CalendarDialog/styles'
+import { PrimaryButton } from '../../ui/PrimaryButton'
 import * as S from './styles'
 
 type Props = {

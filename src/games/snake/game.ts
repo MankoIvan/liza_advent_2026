@@ -1,12 +1,14 @@
+export const itemPoints = 10
+export const stepMs = 285
 export const size = 12
 export const target = 100
 export const soapLifetime = 5
 export type Direction = 'up' | 'down' | 'left' | 'right'
-type Status = 'ready' | 'playing' | 'lost'
+type Status = 'ready' | 'playing' | 'paused' | 'lost' | 'full'
 export type Game = {
   body: number[]
   direction: Direction
-  turn: Direction
+  turns: Direction[]
   chocolate: number
   soap: number
   soapSeconds: number
@@ -22,19 +24,30 @@ function freeCell(occupied: number[], random: number) {
   return free[Math.floor(free.length * random)] ?? -1
 }
 
-export function initialGame(): Game {
-  return { body: [76, 75, 74], direction: 'right', turn: 'right', chocolate: 79, soap: 44, soapSeconds: soapLifetime, score: 0, status: 'ready' }
+export const vectors = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const
+
+export function nextCell(cell: number, direction: Direction) {
+  const [dx, dy] = vectors[direction]
+  return ((Math.floor(cell / size) + dy + size) % size) * size + (cell % size + dx + size) % size
 }
 
-type Action = { type: 'start' } | { type: 'turn'; direction: Direction }
+export function initialGame(): Game {
+  return { body: [76, 75, 74], direction: 'right', turns: [], chocolate: 79, soap: 44, soapSeconds: soapLifetime, score: 0, status: 'ready' }
+}
+
+export type Action = { type: 'start' | 'pause' | 'resume' } | { type: 'turn'; direction: Direction }
   | { type: 'step' | 'tickSoap'; random: number }
 
 export function updateGame(state: Game, action: Action): Game {
   if (action.type === 'start') return { ...initialGame(), status: 'playing' }
+  if (action.type === 'resume' && state.status === 'paused') return { ...state, status: 'playing' }
   if (state.status !== 'playing') return state
-  const { body, chocolate, soap, turn } = state
+  if (action.type === 'pause') return { ...state, turns: [], status: 'paused' }
+  const { body, chocolate, soap, direction, turns } = state
   if (action.type === 'turn') {
-    return opposite[state.direction] === action.direction ? state : { ...state, turn: action.direction }
+    const last = turns.at(-1) ?? direction
+    if (turns.length === 2 || last === action.direction || opposite[last] === action.direction) return state
+    return { ...state, turns: [...turns, action.direction] }
   }
   if (action.type === 'tickSoap') {
     if (state.soapSeconds > 1) return { ...state, soapSeconds: state.soapSeconds - 1 }
@@ -42,20 +55,17 @@ export function updateGame(state: Game, action: Action): Game {
     return { ...state, soap: next < 0 ? soap : next, soapSeconds: soapLifetime }
   }
 
-  const x = body[0] % size
-  const y = Math.floor(body[0] / size)
-  const dx = Number(turn === 'right') - Number(turn === 'left')
-  const dy = Number(turn === 'down') - Number(turn === 'up')
-  const head = ((y + dy + size) % size) * size + (x + dx + size) % size
+  if (action.type !== 'step') return state
+  const head = nextCell(body[0], direction)
   const grows = head === chocolate || head === soap
   const rest = grows ? body : body.slice(0, -1)
   if (rest.includes(head)) return { ...state, status: 'lost' }
-  const next = { ...state, direction: turn, body: [head, ...rest] }
+  const next = { ...state, direction: turns[0] ?? direction, turns: turns.slice(1), body: [head, ...rest] }
   if (!grows) return next
 
   const sweet = head === chocolate
-  next.score += sweet ? 10 : -10
+  next.score += sweet ? itemPoints : -itemPoints
   const replacement = freeCell([...next.body, sweet ? soap : chocolate], action.random)
-  if (replacement < 0) return { ...next, status: 'lost' }
+  if (replacement < 0) return { ...next, status: 'full', chocolate: sweet ? -1 : chocolate, soap: sweet ? soap : -1 }
   return sweet ? { ...next, chocolate: replacement } : { ...next, soap: replacement, soapSeconds: soapLifetime }
 }
