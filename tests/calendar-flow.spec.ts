@@ -163,3 +163,33 @@ test('админ собирает две пары и сохраняет отде
   await page.getByRole('button', { name: 'Сыграть ещё' }).click()
   await expect(cards).toHaveCount(4)
 })
+
+test('кнопка i повторно открывает приветственную открытку в обоих видах календаря', async ({ page }) => {
+  await enter(page, 'user', '')
+  const info = page.getByRole('button', { name: 'Приветственная открытка' })
+  for (const list of [false, true]) {
+    if (list) await page.getByRole('button', { name: 'Список дней' }).click()
+    const url = page.url()
+    await info.click()
+    await expect(page.getByRole('dialog')).toHaveAccessibleName('Лиза, это тебе!')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(info).toBeFocused()
+    await expect(page).toHaveURL(url)
+  }
+})
+
+test('новая сессия пропускает уже показанное приветствие', async ({ context, page }) => {
+  await page.goto('?password=test-user')
+  await expect(page.getByRole('dialog')).toHaveAccessibleName('Лиза, это тебе!')
+  await page.close()
+  const next = await context.newPage()
+  await next.goto('./')
+  await next.getByLabel('Пароль').fill('test-user')
+  await next.getByRole('button', { name: 'Открыть конверт' }).click()
+  const info = next.getByRole('button', { name: 'Приветственная открытка' })
+  await expect(info).toBeVisible()
+  await expect(next.getByRole('dialog')).toHaveCount(0)
+  await info.click()
+  await expect(next.getByRole('dialog')).toHaveAccessibleName('Лиза, это тебе!')
+})

@@ -9,7 +9,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <GlobalStyle />
     <AuthGate initialPassword={takePasswordFromUrl()}>
-      {(role) => <App role={role} />}
+      {(role, onOpenWelcome) => <App role={role} onOpenWelcome={onOpenWelcome} />}
     </AuthGate>
   </StrictMode>,
 )

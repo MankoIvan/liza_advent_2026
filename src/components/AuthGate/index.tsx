@@ -10,12 +10,22 @@ import * as S from './styles'
 
 type Props = {
   initialPassword: string | null
-  children: (role: AccessRole) => ReactNode
+  children: (role: AccessRole, onOpenWelcome: () => void) => ReactNode
 }
 
 type Attempt = {
   password: string
   automatic: boolean
+}
+
+const welcomeSeenKey = 'advent-welcome-seen'
+
+function hasSeenWelcome() {
+  try {
+    return localStorage.getItem(welcomeSeenKey) === '1'
+  } catch {
+    return false
+  }
 }
 
 export function AuthGate({ initialPassword, children }: Props) {
@@ -36,7 +46,7 @@ export function AuthGate({ initialPassword, children }: Props) {
       if (cancelled) return
       saveAccess(verifiedRole)
       setOpening(Boolean(verifiedRole) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-      setWelcome(Boolean(verifiedRole))
+      setWelcome(Boolean(verifiedRole) && !hasSeenWelcome())
       setRole(verifiedRole)
       setAttempt(null)
       setPassword('')
@@ -52,6 +62,15 @@ export function AuthGate({ initialPassword, children }: Props) {
     return () => { cancelled = true }
   }, [attempt])
 
+  useEffect(() => {
+    if (!role || !welcome || opening) return
+    try {
+      localStorage.setItem(welcomeSeenKey, '1')
+    } catch {
+      // The postcard remains available when storage is disabled.
+    }
+  }, [role, welcome, opening])
+
   function submitPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (attempt || !password) return
@@ -61,7 +80,7 @@ export function AuthGate({ initialPassword, children }: Props) {
 
   return (
     <>
-      {role && <div inert={opening}>{children(role)}</div>}
+      {role && <div inert={opening}>{children(role, () => setWelcome(true))}</div>}
       {role && welcome && !opening && (
         <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
           <S.WelcomePicture src={welcomePostcard} alt="За ноутбуком у ёлки автор календаря думает о Лизе. На мониторе — пятнадцать окошек." />

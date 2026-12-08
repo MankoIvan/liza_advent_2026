@@ -8,14 +8,14 @@ import { GamePage } from '../components/GamePage'
 import { Postcard } from '../components/Postcard'
 import { CalendarIcon } from '../components/CalendarIcon'
 import { DayList } from '../components/DayList'
-import { ViewButton } from './styles'
+import { InfoButton, ViewButton } from './styles'
 import { games } from '../games/registry'
 import { decemberDate } from '../calendar/dates'
 import { useCalendarDays } from '../calendar/useCalendarDays'
 import { useProgress } from '../calendar/useProgress'
 import { useNavigation } from '../calendar/navigation'
 
-export default function App({ role }: { role: AccessRole }) {
+export default function App({ role, onOpenWelcome }: { role: AccessRole; onOpenWelcome: () => void }) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
   const { day, selectedDay, screen, listView, navigate, toggleView, returnToCalendar } = useNavigation(availableDay)
@@ -50,6 +50,9 @@ export default function App({ role }: { role: AccessRole }) {
       <ViewButton type="button" onClick={toggleView} aria-label={listView ? 'В гостиную' : 'Список дней'} title={listView ? 'В гостиную' : 'Список дней'}>
         <CalendarIcon name={listView ? 'room' : 'list'} />
       </ViewButton>
+      <InfoButton type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
+        i
+      </InfoButton>
       {listView ? (
         <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays}
           onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} />

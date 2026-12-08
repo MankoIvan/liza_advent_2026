@@ -36,3 +36,9 @@ export const ViewButton = styled.button`
   background: #24291f;
   &:hover { background: #394334; }
 `
+
+export const InfoButton = styled(ViewButton)`
+  left: auto;
+  right: clamp(12px, 2vw, 32px);
+  font: italic bold 24px/1 Georgia, serif;
+`
