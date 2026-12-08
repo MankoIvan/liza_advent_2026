@@ -1,7 +1,7 @@
 export const itemPoints = 10
 export const stepMs = 285
 export const size = 12
-export const target = 100
+export const targets = { user: 100, admin: 10 } as const
 export const soapLifetime = 5
 export type Direction = 'up' | 'down' | 'left' | 'right'
 type Status = 'ready' | 'playing' | 'paused' | 'lost' | 'full'

@@ -1,7 +1,8 @@
 import type { PostcardContent } from '../../calendar/days'
+import type { Illustration } from '../../games/registry'
 import * as S from './styles'
 
-export function Postcard({ title, description, illustration, giftUrl }: PostcardContent) {
+export function Postcard({ title, description, illustration, giftUrl }: PostcardContent & { illustration: Illustration }) {
   return (
     <S.Card tabIndex={-1} data-initial-focus>
       <img

@@ -18,7 +18,7 @@ export function MemoryTimes({ elapsed, best, isRecord }: Props) {
       )}
       <div>
         <dt>{isRecord ? 'Новый рекорд' : 'Рекорд'}</dt>
-        <dd>{best === null ? '—' : formatMemoryTime(best)}</dd>
+        <dd>{best === null ? '—' : formatMemoryTime(best, 'tenths')}</dd>
       </div>
     </Times>
   )

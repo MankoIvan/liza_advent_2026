@@ -6,7 +6,7 @@ import { readSnakeRecord, saveSnakeRecord, subscribeRecord } from './record'
 import chocolate from './assets/pingui.jpg'
 import soap from './assets/soap.jpg'
 import { PrimaryButton } from '../../ui/PrimaryButton'
-import { initialGame, itemPoints, stepMs, size, soapLifetime, target, updateGame } from './game'
+import { initialGame, itemPoints, stepMs, size, soapLifetime, targets, updateGame } from './game'
 import type { Action, Direction, Game } from './game'
 import { pose } from './motion'
 import { playSound, startMusic } from './feedback'
@@ -20,9 +20,10 @@ function position(cell: number): CSSProperties {
   return { left: (cell % size) * 100 / size + '%', top: Math.floor(cell / size) * 100 / size + '%' }
 }
 
-export default function SnakeGame({ completed, onWin, onPostcard }: GameProps) {
+export default function SnakeGame({ role, completed, onWin, onPostcard }: GameProps) {
+  const target = targets[role]
   const record = useSyncExternalStore(subscribeRecord, readSnakeRecord)
-  const best = Math.max(record, completed ? target : 0)
+  const best = record || (completed ? targets.user : 0)
   const [game, setGame] = useState(initialGame)
   const [pickup, setPickup] = useState<{ cell: number; points: number; length: number } | null>(null)
   const [milestone, setMilestone] = useState('')
@@ -72,12 +73,12 @@ export default function SnakeGame({ completed, onWin, onPostcard }: GameProps) {
         { boxShadow: 'inset 0 0 0 0 transparent' },
       ], { duration: 450, easing: 'ease-out' })
     }
-  }, [])
+  }, [target])
 
   useEffect(() => {
     if (game.score > best) saveSnakeRecord(game.score)
     if (!completed && game.score >= target) onWin()
-  }, [game.score, best, completed, onWin])
+  }, [game.score, best, completed, onWin, target])
 
   const paint = useCallback((state: Game, fraction: number) => {
     const { path: shape, headX, headY } = pose(state, fraction)

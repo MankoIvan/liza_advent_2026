@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-async function openGame(page: Page) {
-  await page.goto('?password=test-admin#game-1')
+async function openGame(page: Page, role: 'user' | 'admin' = 'user') {
+  await page.goto(`?password=test-${role}&day=1#game-1`)
   await page.getByRole('button', { name: 'К календарю' }).click()
   const board = page.getByLabel('Игровое поле')
   await expect(board.getByRole('button', { name: 'Начать игру' })).toBeVisible()
@@ -14,7 +14,8 @@ async function openGame(page: Page) {
 
 test('движение между клетками, пауза и возврат из открытки в ту же попытку', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  const board = await openGame(page)
+  const board = await openGame(page, 'admin')
+  await expect(page.getByLabel('Очки')).toHaveText('0 / 10')
   const head = board.getByRole('img', { name: 'Голова змейки' })
   const x = async () => (await head.boundingBox())!.x
   await expect(page.getByRole('button', { name: 'Открыть открытку' })).toHaveCount(0)
@@ -25,7 +26,8 @@ test('движение между клетками, пауза и возврат
   expect(middleX - startX).toBeLessThan((await board.boundingBox())!.width / 12)
   await page.clock.runFor(800)
   await expect(board.getByText('+10', { exact: true })).toBeVisible()
-  await expect(page.getByLabel('Очки')).toContainText('10')
+  await expect(page.getByLabel('Очки')).toHaveText('✓ 10')
+  await expect(board.getByText('Открытка твоя!')).toBeVisible()
   await page.getByRole('button', { name: 'Пауза' }).dispatchEvent('click')
   const pausedX = await x()
   const remaining = await board.getByRole('timer').getAttribute('aria-label')

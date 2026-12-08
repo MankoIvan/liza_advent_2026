@@ -6,7 +6,6 @@ export type PostcardContent = {
   title: string
   giftUrl?: `https://${string}`
   description: string
-  illustration: { src: string; alt: string }
 }
 
 type DayConfig = {
@@ -16,7 +15,6 @@ type DayConfig = {
 }
 
 const postcard = {
-  illustration: { src: new URL('../assets/postcard.jpg', import.meta.url).href, alt: 'Еловая ветка, книга и золотая звезда у заснеженного окна' },
   title: 'Лиза, с первым снегом!',
   description: 'Пусть в декабре у тебя будет побольше таких вечеров: можно укутаться в плед, открыть книгу и никуда не спешить.',
 }
@@ -32,19 +30,19 @@ export const days = {
     window: { desktop: [76, 68], mobile: [75, 69] },
     postcard: { ...postcard, description: `${postcard.description} Посмотри под пледом на кресле.` },
   },
-  3: { game: 'memory', window: { desktop: [56, 52], mobile: [49, 54] }, postcard },
-  4: { game: 'memory', window: { desktop: [66, 22], mobile: [70, 21] }, postcard },
-  5: { game: 'memory', window: { desktop: [9, 52], mobile: [17, 49] }, postcard },
-  6: { game: 'memory', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
-  7: { game: 'memory', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },
-  8: { game: 'memory', window: { desktop: [44, 78], mobile: [43, 81] }, postcard },
-  9: { game: 'memory', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
-  10: { game: 'memory', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
-  11: { game: 'memory', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
-  12: { game: 'memory', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
-  13: { game: 'memory', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
-  14: { game: 'memory', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
-  15: { game: 'memory', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
+  3: { game: 'unavailable', window: { desktop: [56, 52], mobile: [49, 54] }, postcard },
+  4: { game: 'unavailable', window: { desktop: [66, 22], mobile: [70, 21] }, postcard },
+  5: { game: 'unavailable', window: { desktop: [9, 52], mobile: [17, 49] }, postcard },
+  6: { game: 'unavailable', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
+  7: { game: 'unavailable', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },
+  8: { game: 'unavailable', window: { desktop: [44, 78], mobile: [43, 81] }, postcard },
+  9: { game: 'unavailable', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
+  10: { game: 'unavailable', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
+  11: { game: 'unavailable', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
+  12: { game: 'unavailable', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
+  13: { game: 'unavailable', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
+  14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
+  15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
 } satisfies Record<DayNumber, DayConfig>
 
 export const dayNumbers = Object.keys(days).map(Number) as DayNumber[]

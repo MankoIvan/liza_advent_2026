@@ -33,11 +33,11 @@ export default function App({ role }: { role: AccessRole }) {
     return (
       <GamePage key={day} layout={layout} backLabel={listView ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>
         <Suspense fallback={<p role="status">Загрузка игры…</p>}>
-          <Component completed={completed} onWin={() => markWon(day)} onPostcard={openPostcard} />
+          <Component role={role} completed={completed} onWin={() => markWon(day)} onPostcard={openPostcard} />
         </Suspense>
         {returnToGame && (
           <CalendarDialog screen="postcard" onClose={() => window.history.back()}>
-            <Postcard {...selectedDay.postcard} />
+            <Postcard {...selectedDay.postcard} illustration={games[selectedDay.game].postcard} />
             <PrimaryButton type="button" onClick={() => window.history.back()}>К игре</PrimaryButton>
           </CalendarDialog>
         )}
@@ -60,13 +60,13 @@ export default function App({ role }: { role: AccessRole }) {
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
           {showingPostcard ? (
             <>
-              <Postcard {...selectedDay.postcard} />
+              <Postcard {...selectedDay.postcard} illustration={games[selectedDay.game].postcard} />
               <PrimaryButton type="button" onClick={() => navigate('day', day)}>К карточке дня</PrimaryButton>
             </>
           ) : (
             <DayPreview
               day={day}
-              gameTitle={games[selectedDay.game].title}
+              game={selectedDay.game}
               date={decemberDate(day)}
               completed={completed}
               onPlay={() => navigate('game', day)}

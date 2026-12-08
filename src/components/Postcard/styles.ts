@@ -16,9 +16,6 @@ export const Card = styled.figure`
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1.72;
-    object-fit: cover;
-    object-position: center 56%;
   }
 
   figcaption {

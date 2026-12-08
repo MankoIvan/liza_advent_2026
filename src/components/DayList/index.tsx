@@ -25,12 +25,13 @@ export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, on
           const locked = day > availableDay
           const won = !locked && wonDays.has(day)
           const postcardLocked = !canOpenPostcard(day)
-          const playLabel = won ? `Играть ещё в «${games[config.game].title}»` : 'Играть'
+          const unavailable = config.game === 'unavailable'
+          const playLabel = unavailable ? 'Игра пока недоступна' : won ? `Играть ещё в «${games[config.game].title}»` : 'Играть'
           return (
             <S.Row key={day} aria-disabled={locked} aria-current={day === currentDay ? 'date' : undefined}>
               {day === currentDay && !locked && !won && <DaySparks />}
               <S.Day><strong>День {day}</strong><span>{decemberDate(day)} декабря</span></S.Day>
-              <S.Action disabled={locked} onClick={() => onPlay(day)} aria-label={`${playLabel}, день ${day}`} title={playLabel}>
+              <S.Action disabled={locked || unavailable} onClick={() => onPlay(day)} aria-label={`${playLabel}, день ${day}`} title={playLabel}>
                 <CalendarIcon name={won ? config.game : 'game'} />
                 {locked && <img src={brassLock} alt="" />}
               </S.Action>

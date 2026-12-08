@@ -1,3 +1,4 @@
+import { games, type GameId } from '../../games/registry'
 import brassLock from '../../assets/brass-lock.svg'
 import { DateText } from '../CalendarDialog/styles'
 import { PrimaryButton } from '../../ui/PrimaryButton'
@@ -5,22 +6,24 @@ import * as S from './styles'
 
 type Props = {
   day: number
-  gameTitle: string
+  game: GameId
   date: number
   completed: boolean
   onPlay: () => void
   onPostcard?: () => void
 }
 
-export function DayPreview({ gameTitle, day, date, completed, onPlay, onPostcard }: Props) {
+export function DayPreview({ game, day, date, completed, onPlay, onPostcard }: Props) {
+  const { title, intro, preview } = games[game]
   return (
     <>
-      <DateText>День {day}</DateText>
-      <h2 id="dialog-title">{gameTitle}</h2>
-      <DateText>{date} декабря</DateText>
+      <DateText>День {day} · {date} декабря</DateText>
+      <h2 id="dialog-title">{title}</h2>
+      <S.Picture src={preview.src} alt={preview.alt} width={1200} height={800} />
+      <S.Intro>{intro}</S.Intro>
       <S.Actions>
-        <PrimaryButton type="button" onClick={onPlay} data-initial-focus>
-          {completed ? 'Играть ещё' : 'Играть'}
+        <PrimaryButton type="button" onClick={onPlay} disabled={game === 'unavailable'} data-initial-focus>
+          {game === 'unavailable' ? 'Игра недоступна' : completed ? 'Играть ещё' : 'Играть'}
         </PrimaryButton>
         <S.SecondaryButton type="button" disabled={!onPostcard} onClick={onPostcard}>
           Открыть открытку

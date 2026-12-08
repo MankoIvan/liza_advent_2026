@@ -16,7 +16,7 @@ test('каталог открывает нужную игру, админ смо
   await expect(page).toHaveURL(/#list$/)
   expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-1'))).toBeNull()
   await page.getByRole('button', { name: 'Играть, день 2', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Найди пару' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Memory Tiles' })).toBeVisible()
 })
 
 test('старая локальная победа сразу открывает открытку внутри повторной игры', async ({ page }) => {
@@ -39,12 +39,30 @@ test('победа в парах открывает открытку и сохр
     Object.defineProperty(window, 'localStorage', { get() { throw Error('Хранилище отключено') } })
   })
   await enter(page, 'user', '#game-2')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
   const postcard = page.getByRole('button', { name: 'Открыть открытку' })
+  await expect(postcard).toBeDisabled()
+  await page.getByRole('button', { name: 'Начать игру' }).click()
   await expect(postcard).toHaveCount(0)
-  for (const index of [1, 4, 2, 5, 3, 6]) {
-    await page.getByRole('button', { name: `Открыть карточку ${index}` }).click()
+  await expect(page.getByRole('button', { name: /^Открыть карточку/ })).toHaveCount(24)
+  const pictures = page.locator('button[data-open] img')
+  await expect.poll(() => pictures.evaluateAll(images => new Set(images
+    .filter(image => image instanceof HTMLImageElement && image.naturalWidth > 0 && image.naturalWidth === image.naturalHeight)
+    .map(image => (image as HTMLImageElement).currentSrc)).size)).toBe(12)
+  await expect(page.getByText('Время', { exact: true }).locator('+ dd')).toHaveText(/^\d+:\d{2}$/)
+  const firstTile = page.locator('button[data-open]').first()
+  await expect(firstTile.locator('span')).toHaveCSS('transition-property', 'transform')
+  await firstTile.click()
+  await page.getByRole('button', { name: 'Открыть карточку 2', exact: true }).click()
+  await expect(firstTile).toHaveAttribute('data-open', 'false')
+  for (let index = 1; index <= 12; index++) {
+    for (const card of [index, index + 12]) {
+      await page.getByRole('button', { name: `Открыть карточку ${card}`, exact: true }).click()
+    }
   }
-  await expect(page.getByText('Новый рекорд')).toBeVisible()
+  await expect(firstTile).not.toHaveCSS('animation-name', 'none')
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await expect(page.getByText(/^Твоё время —/)).toHaveText(/^Твоё время — \d+:\d{2}$/)
   await postcard.click()
   await page.getByRole('button', { name: 'К карточке дня' }).click()
   await page.getByRole('button', { name: 'Играть ещё' }).click()
@@ -57,4 +75,91 @@ test('старая победа в змейке без записи рекорд
   await enter(page, 'user', '#game-1')
   await expect(page.getByText('Рекорд 100')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Открыть открытку' })).toBeVisible()
+})
+
+test('приветствие, карточка Змейки и её открытка показывают разные иллюстрации', async ({ page }) => {
+  await page.goto('?password=test-admin#day-1')
+  const sources = new Set<string | null>()
+  for (const [name, action] of [
+    [/За ноутбуком/, 'К календарю'],
+    [/Лиза пробует Kinder/, 'Открыть открытку'],
+    [/Улыбающаяся Лиза/, 'К карточке дня'],
+  ] as const) {
+    const picture = page.getByRole('img', { name })
+    await expect(picture).toBeInViewport({ ratio: 1 })
+    await expect.poll(() => picture.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    sources.add(await picture.getAttribute('src'))
+    await page.getByRole('dialog').getByRole('button', { name: action }).click()
+  }
+  expect(sources.size).toBe(3)
+  await expect(page.getByText('Лиза, сегодня на десерт', { exact: false })).toBeVisible()
+})
+
+test('второй день показывает ребус на превью и разгадку на открытке', async ({ page }) => {
+  await enter(page, 'admin', '#day-2')
+  const preview = page.getByRole('img', { name: /Лиза разгадывает ребус/ })
+  await expect(preview).toBeInViewport()
+  await expect.poll(() => preview.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Открыть открытку' }).click()
+  const postcard = page.getByRole('img', { name: /Лиза удивляется разгадке/ })
+  await expect(postcard).toBeInViewport()
+  await expect.poll(() => postcard.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+})
+
+test('пауза сохраняет плитку при просмотре открытки и выходе в календарь', async ({ page }) => {
+  await enter(page, 'admin', '#game-2')
+  await page.getByRole('button', { name: 'Начать игру' }).click()
+  await page.getByRole('button', { name: 'Открыть карточку 1', exact: true }).click()
+  await page.keyboard.press('Escape')
+  const time = page.getByText('Время', { exact: true }).locator('+ dd')
+  const pausedTime = await time.textContent()
+  await page.getByRole('button', { name: 'Открыть открытку' }).click()
+  await page.getByRole('button', { name: 'К игре' }).click()
+  await expect(time).toHaveText(pausedTime!)
+  await page.getByRole('button', { name: 'Продолжить' }).click()
+  await page.getByRole('button', { name: 'В гостиную' }).click()
+  await page.evaluate(() => { location.hash = 'game-2' })
+  await expect(page.getByRole('button', { name: 'Продолжить' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Карточка 1:/ })).toHaveCount(1)
+})
+
+test('день без игры показывает заглушку и сохраняет доступ админа к открытке', async ({ page }) => {
+  await enter(page, 'admin', '#game-3')
+  await expect(page.getByRole('heading', { name: 'Игра пока недоступна' })).toBeVisible()
+  await page.evaluate(() => { location.hash = 'day-3' })
+  await expect(page.getByRole('button', { name: 'Игра недоступна' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Открыть открытку' }).click()
+  await expect(page).toHaveURL(/#postcard-3$/)
+})
+
+test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {
+  await enter(page, 'user', '#game-2')
+  await page.getByRole('button', { name: 'Начать игру' }).click()
+  const cards = page.getByRole('button', { name: /^Открыть карточку/ })
+  for (const [width, height] of [[375, 667], [1280, 800]]) {
+    await page.setViewportSize({ width, height })
+    const positions = await cards.evaluateAll(tiles => tiles.map(tile => {
+      const { x, y } = tile.getBoundingClientRect()
+      return [x, y]
+    }))
+    expect(new Set(positions.map(([x]) => x)).size).toBe(4)
+    expect(new Set(positions.map(([, y]) => y)).size).toBe(6)
+    await expect(cards.last()).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('админ собирает две пары и сохраняет отдельный рекорд', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0.9999 })
+  await enter(page, 'admin', '#game-2')
+  await page.getByRole('button', { name: 'Начать игру' }).click()
+  const cards = page.getByRole('button', { name: /^Открыть карточку/ })
+  await expect(cards).toHaveCount(4)
+  for (const index of [1, 3, 2, 4]) {
+    await page.getByRole('button', { name: `Открыть карточку ${index}` }).click()
+  }
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('advent-record-memory-tiles-admin'))).toMatch(/^\d+$/)
+  expect(await page.evaluate(() => localStorage.getItem('advent-record-memory-tiles'))).toBeNull()
+  await page.getByRole('button', { name: 'Сыграть ещё' }).click()
+  await expect(cards).toHaveCount(4)
 })

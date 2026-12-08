@@ -1,6 +1,17 @@
 import styled from 'styled-components'
 import { PrimaryButton } from '../../ui/PrimaryButton'
 
+export const Picture = styled.img`
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 14px;
+`
+
+export const Intro = styled.p`
+  font: 400 18px/1.35 Georgia, serif;
+`
+
 export const Actions = styled.div`
   display: flex;
   flex-wrap: wrap;

@@ -64,7 +64,7 @@ export function AuthGate({ initialPassword, children }: Props) {
       {role && <div inert={opening}>{children(role)}</div>}
       {role && welcome && !opening && (
         <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
-          <S.WelcomePicture src={welcomePostcard} alt="Снегирь с письмом на заснеженной ветке у освещённого дома" />
+          <S.WelcomePicture src={welcomePostcard} alt="За ноутбуком у ёлки автор календаря думает о Лизе. На мониторе — пятнадцать окошек." />
           <h2 id="dialog-title">Лиза, это тебе!</h2>
           <S.WelcomeSubtitle>Твой адвент-календарь на 15 окошек</S.WelcomeSubtitle>
           <p>
