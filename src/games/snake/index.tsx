@@ -178,7 +178,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   }
 
   const face = <S.Face data-direction={game.direction} data-playing={playing} aria-label="Голова змейки" role="img"><span /><span /></S.Face>
-  const postcardButton = onPostcard && <S.Secondary type="button" onClick={() => onPostcard(game.status === 'paused' ? true : undefined)}>Открыть открытку</S.Secondary>
+  const postcardButton = onPostcard && <S.Secondary type="button" onClick={onPostcard}>Открыть открытку</S.Secondary>
   const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: 'Игра окончена', full: 'Поле заполнено!', playing: '' }[game.status]
   return (
     <S.Game>

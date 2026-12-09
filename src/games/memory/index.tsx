@@ -1,5 +1,5 @@
 import { GameHeader } from '../../components/GameHeader'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { games } from '../registry'
 import type { GameProps } from '../types'
 import { BackButton } from '../../components/GamePage/styles'
@@ -34,29 +34,17 @@ function newAttempt(pairCount: number) {
 }
 
 type Phase = 'ready' | 'playing' | 'paused' | 'won'
-let suspended: { attempt: ReturnType<typeof newAttempt>; elapsed: number } | null = null
 
 export default function MemoryGame({ role, completed, onWin, onPostcard }: GameProps) {
   const columns = role === 'admin' ? 2 : 4
   const pairCount = role === 'admin' ? 2 : tiles.length
-  const saved = suspended?.attempt.deck.length === pairCount * 2 ? suspended : null
-  const [attempt, setAttempt] = useState(() => saved?.attempt ?? newAttempt(pairCount))
-  const [phase, setPhase] = useState<Phase>(saved ? 'paused' : 'ready')
-  const [elapsed, setElapsed] = useState(saved?.elapsed ?? 0)
+  const [attempt, setAttempt] = useState(() => newAttempt(pairCount))
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [elapsed, setElapsed] = useState(0)
   const [best, setBest] = useState(() => readMemoryRecord(role))
   const [message, setMessage] = useState('')
   const start = useRef(0)
   const { deck, selected, matched, hideAt } = attempt
-
-  useLayoutEffect(() => {
-    return () => {
-      if (phase === 'playing' || phase === 'paused') {
-        suspended = { attempt, elapsed: phase === 'playing' ? performance.now() - start.current : elapsed }
-      } else {
-        suspended = null
-      }
-    }
-  }, [attempt, phase, elapsed])
 
   function pause() {
     setElapsed(performance.now() - start.current)
@@ -137,7 +125,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
             {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatMemoryTime(Math.floor(elapsed / 100))}</p></>}
             {phase === 'paused' && <h2>Пауза</h2>}
             <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'won' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-            <BackButton disabled={!onPostcard} onClick={() => onPostcard?.(phase === 'paused' ? true : undefined)}>Открыть открытку</BackButton>
+            <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
           </S.Overlay>
         )}
       </S.Board>

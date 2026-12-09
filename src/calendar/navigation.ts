@@ -40,14 +40,18 @@ export function useNavigation(availableDay: number) {
     setHash(nextHash)
   }
 
+  function goToRoom() {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    setHash('')
+  }
+
   function returnToCalendar() {
     if (window.history.state?.fromCalendar) {
       window.history.back()
     } else {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search)
-      setHash('')
+      goToRoom()
     }
   }
 
-  return { hash, day, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar }
+  return { hash, day, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom }
 }

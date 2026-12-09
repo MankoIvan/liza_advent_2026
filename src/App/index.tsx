@@ -3,6 +3,7 @@ import type { AccessRole } from '../access'
 import { AdventRoom } from '../components/AdventRoom'
 import { CalendarDialog } from '../components/CalendarDialog'
 import { PrimaryButton } from '../ui/PrimaryButton'
+import { Actions, SecondaryButton } from '../components/DayPreview/styles'
 import { DayPreview } from '../components/DayPreview'
 import { GamePage } from '../components/GamePage'
 import { Postcard } from '../components/Postcard'
@@ -22,13 +23,13 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
 }) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
-  const { day, selectedDay, screen, listView, navigate, toggleView, returnToCalendar } = useNavigation(availableDay)
+  const { day, selectedDay, screen, listView, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
   const completed = wonDays.has(day)
   function canOpenPostcard(day: number) {
     return day <= availableDay && (role === 'admin' || wonDays.has(day))
   }
-  const openPostcard = canOpenPostcard(day) ? (resume?: true) => navigate('postcard', day, resume) : undefined
-  const showingPostcard = screen === 'postcard' && openPostcard !== undefined
+  const postcardAvailable = canOpenPostcard(day)
+  const showingPostcard = screen === 'postcard' && postcardAvailable
 
   const returnToGame = showingPostcard && window.history.state?.returnToGame === true
 
@@ -37,12 +38,15 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
     return (
       <GamePage key={day} layout={layout} backLabel={listView ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>
         <Suspense fallback={<p role="status">Загрузка игры…</p>}>
-          <Component role={role} completed={completed} onWin={() => markWon(day)} onPostcard={openPostcard} />
+          <Component role={role} completed={completed} onWin={() => markWon(day)} onPostcard={postcardAvailable ? () => navigate('postcard', day, true) : undefined} />
         </Suspense>
         {returnToGame && (
           <CalendarDialog screen="postcard" onClose={() => window.history.back()}>
             <Postcard {...selectedDay.postcard} game={selectedDay.game} />
-            <PrimaryButton type="button" onClick={() => window.history.back()}>К игре</PrimaryButton>
+            <Actions>
+              <PrimaryButton type="button" onClick={() => window.history.back()}>К игре</PrimaryButton>
+              <SecondaryButton type="button" onClick={goToRoom}>В гостиную</SecondaryButton>
+            </Actions>
           </CalendarDialog>
         )}
       </GamePage>
@@ -77,7 +81,7 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
               date={decemberDate(day)}
               completed={completed}
               onPlay={() => navigate('game', day)}
-              onPostcard={openPostcard && (() => openPostcard())}
+              onPostcard={postcardAvailable ? () => navigate('postcard', day) : undefined}
             />
           )}
         </CalendarDialog>

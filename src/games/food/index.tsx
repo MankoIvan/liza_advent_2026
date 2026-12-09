@@ -1,16 +1,14 @@
 import { GameHeader } from '../../components/GameHeader'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../memory/styles'
 import type { GameProps } from '../types'
 import { playSound, startMusic } from '../audio'
 import { games } from '../registry'
 import { advance, dishes, isBadDish, newRound, target } from './game'
-import type { Round } from './game'
 import * as S from './styles'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'lost'
-const suspended: Partial<Record<GameProps['role'], { round: Round; initialBest: number; replay: boolean }>> = {}
 const sprites = import.meta.glob<string>('./assets/*.png', { eager: true, import: 'default' })
 const sprite = (name: string) => sprites[`./assets/${name}.png`]
 let sessionBest = 0
@@ -23,11 +21,11 @@ function readBest() {
   return sessionBest
 }
 
-export default function FoodGame({ role, completed, onWin, onPostcard }: GameProps) {
-  const [round, setRound] = useState(() => suspended[role]?.round ?? newRound())
-  const [phase, setPhase] = useState<Phase>(() => suspended[role] ? 'paused' : 'ready')
+export default function FoodGame({ completed, onWin, onPostcard }: GameProps) {
+  const [round, setRound] = useState(newRound)
+  const [phase, setPhase] = useState<Phase>('ready')
   const [best, setBest] = useState(readBest)
-  const attempt = useRef({ initialBest: suspended[role]?.initialBest ?? best, replay: suspended[role]?.replay ?? completed })
+  const attempt = useRef({ initialBest: best, replay: completed })
   const live = useRef(round)
   const audio = useRef<AudioContext | null>(null)
   const keys = useRef(new Set<string>())
@@ -43,11 +41,6 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     const timer = window.setTimeout(() => setNotice(''), 1800)
     return () => window.clearTimeout(timer)
   }, [notice])
-
-  useLayoutEffect(() => () => {
-    if (phase === 'playing' || phase === 'paused') suspended[role] = { round: live.current, ...attempt.current }
-    else delete suspended[role]
-  }, [phase, role])
 
   useEffect(() => {
     if (round.score >= target && !completed) onWin()
@@ -149,7 +142,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>Обед окончен!</h2><p>Твой счёт — {round.score}.</p></>}
         <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'lost' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-        <BackButton disabled={!onPostcard} onClick={() => onPostcard?.(true)}>Открыть открытку</BackButton>
+        <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
       </Overlay>}
     </S.Board>
     <p>Двигай меня пальцем или стрелками ← →. Лови мои любимые блюда (+10). {completed ? 'Попробуй побить свой рекорд.' : `Набери ${target} очков, чтобы открыть открытку.`} Пропускай блюда с красным сиянием.</p>
