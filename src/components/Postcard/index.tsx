@@ -1,8 +1,9 @@
 import type { PostcardContent } from '../../calendar/days'
-import type { Illustration } from '../../games/registry'
+import { games, type GameId } from '../../games/registry'
 import * as S from './styles'
 
-export function Postcard({ title, description, illustration, giftUrl }: PostcardContent & { illustration: Illustration }) {
+export function Postcard({ title, description, game, giftUrl }: PostcardContent & { game: GameId }) {
+  const { postcard: illustration, outro } = games[game]
   return (
     <S.Card tabIndex={-1} data-initial-focus>
       <img
@@ -13,6 +14,7 @@ export function Postcard({ title, description, illustration, giftUrl }: Postcard
       />
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
+        <p>{outro}</p>
         <p>{description}</p>
         {giftUrl && <p><a href={giftUrl} target="_blank" rel="noopener noreferrer">Открыть подарок</a></p>}
       </figcaption>

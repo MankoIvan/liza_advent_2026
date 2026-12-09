@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { games } from '../src/games/registry'
 
 async function enter(page: Page, role: 'admin' | 'user', hash: string) {
   await page.goto(`?password=test-${role}&day=3${hash}`)
@@ -24,7 +25,9 @@ test('старая локальная победа сразу открывает
   await enter(page, 'user', '#game-2')
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
   await expect(page).toHaveURL(/#postcard-2$/)
-  await expect(page.getByRole('dialog')).toContainText('Посмотри под пледом на кресле.')
+  const paragraphs = page.getByRole('dialog').locator('figcaption p')
+  await expect(paragraphs.nth(0)).toContainText('Все пары на месте!')
+  await expect(paragraphs.nth(1)).toContainText('Посмотри под пледом на кресле.')
 })
 
 test('победа в браузере не открывает будущий день раньше даты', async ({ page }) => {
@@ -92,7 +95,7 @@ test('приветствие, карточка Змейки и её открыт
     await page.getByRole('dialog').getByRole('button', { name: action }).click()
   }
   expect(sources.size).toBe(3)
-  await expect(page.getByText('Лиза, сегодня на десерт', { exact: false })).toBeVisible()
+  await expect(page.getByText(games.snake.intro, { exact: true })).toBeVisible()
 })
 
 test('второй день показывает ребус на превью и разгадку на открытке', async ({ page }) => {

@@ -21,6 +21,7 @@ export const Card = styled.figure`
   figcaption {
     padding: 12px 10px 2px;
 
+    p + p { margin-top: 10px; }
     p { font: 400 19px/1.28 Georgia, serif; }
   }
 

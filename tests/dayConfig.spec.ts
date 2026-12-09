@@ -8,7 +8,7 @@ test('все 15 дней имеют игру, иллюстрацию и две �
   for (const day of dayNumbers) {
     const config = days[day]
     const game = games[config.game]
-    for (const value of [game.title, game.intro, game.preview.src, game.preview.alt, game.postcard.src, game.postcard.alt]) {
+    for (const value of [game.title, game.intro, game.outro, game.preview.src, game.preview.alt, game.postcard.src, game.postcard.alt]) {
       expect(value).toBeTruthy()
     }
     expect(config.postcard.title && config.postcard.description).toBeTruthy()

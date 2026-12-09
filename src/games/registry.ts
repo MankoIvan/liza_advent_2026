@@ -12,6 +12,7 @@ const winterPostcard = {
 type Entry = {
   title: string
   intro: string
+  outro: string
   preview: Illustration
   postcard: Illustration
   icon: string
@@ -22,7 +23,8 @@ type Entry = {
 export const games = {
   snake: {
     title: 'Змейка',
-    intro: 'Лиза, сегодня на десерт Kinder Pingui! Собирай шоколадки, а мыло оставь в мыльнице.',
+    intro: 'Змейка клянётся, что съела всего один Kinder Pingui. Лиза, а хвост тогда почему уже за углом?',
+    outro: 'Ура, Лиза! Ты набрала нужные очки и прошла «Змейку»!',
     preview: {
       src: new URL('./snake/assets/preview.jpg', import.meta.url).href,
       alt: 'Лиза пробует Kinder Pingui, а на соседней картинке морщится от мыла',
@@ -37,7 +39,8 @@ export const games = {
   },
   memory: {
     title: 'Memory Tiles',
-    intro: 'Лиза, за каждой плиткой прячется зимний сюрприз. Найди все пары, чтобы открыть открытку.',
+    intro: 'Лиза, у кота завёлся двойник. Я точно видел его под соседней плиткой… или через одну?',
+    outro: 'Все пары на месте! Лиза, ты нашла каждую до последней. Поздравляю с победой!',
     preview: {
       src: new URL('./memory/illustrations/preview.jpg', import.meta.url).href,
       alt: 'Лиза разгадывает ребус с чихуахуа, котом и знаком вопроса',
@@ -53,6 +56,7 @@ export const games = {
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',
+    outro: 'Открытка для этого дня ещё готовится.',
     preview: winterPostcard,
     postcard: winterPostcard,
     icon: 'M12 5v8m0 4v1',

@@ -37,7 +37,7 @@ export default function App({ role, onOpenWelcome }: { role: AccessRole; onOpenW
         </Suspense>
         {returnToGame && (
           <CalendarDialog screen="postcard" onClose={() => window.history.back()}>
-            <Postcard {...selectedDay.postcard} illustration={games[selectedDay.game].postcard} />
+            <Postcard {...selectedDay.postcard} game={selectedDay.game} />
             <PrimaryButton type="button" onClick={() => window.history.back()}>К игре</PrimaryButton>
           </CalendarDialog>
         )}
@@ -63,7 +63,7 @@ export default function App({ role, onOpenWelcome }: { role: AccessRole; onOpenW
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
           {showingPostcard ? (
             <>
-              <Postcard {...selectedDay.postcard} illustration={games[selectedDay.game].postcard} />
+              <Postcard {...selectedDay.postcard} game={selectedDay.game} />
               <PrimaryButton type="button" onClick={() => navigate('day', day)}>К карточке дня</PrimaryButton>
             </>
           ) : (
