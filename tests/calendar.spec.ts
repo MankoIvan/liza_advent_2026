@@ -1,6 +1,6 @@
 import { test } from '@playwright/test'
 import assert from 'node:assert/strict'
-import { getCalendarDays } from '../src/calendar/dates.ts'
+import { dayCountdown, getCalendarDays } from '../src/calendar/dates.ts'
 
 test('calendar', () => {
   for (const [date, availableDay, currentDay] of [
@@ -12,4 +12,15 @@ test('calendar', () => {
     assert.deepEqual(getCalendarDays(new Date(date), null), { availableDay, currentDay })
   }
   assert.deepEqual(getCalendarDays(new Date(0), '7'), { availableDay: 7, currentDay: 7 })
+})
+
+test('отсчёт до московской полуночи включает секунды только в последние сутки', () => {
+  const opening = Date.parse('2026-12-16T21:00:00Z')
+  assert.equal(dayCountdown(1, opening - 90_060_000), '1 д 1 ч 1 мин')
+  assert.equal(dayCountdown(1, opening - 86_400_000), '1 д 0 ч 0 мин')
+  assert.equal(dayCountdown(1, opening - 86_399_999), '23 ч 59 мин 59 с')
+  assert.equal(dayCountdown(1, opening - 3_600_000), '1 ч 0 мин 0 с')
+  assert.equal(dayCountdown(1, opening - 3_599_000), '59 мин 59 с')
+  assert.equal(dayCountdown(1, opening - 1), '0 мин 1 с')
+  assert.equal(dayCountdown(1, opening), null)
 })

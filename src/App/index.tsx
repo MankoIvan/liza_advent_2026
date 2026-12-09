@@ -15,7 +15,11 @@ import { useCalendarDays } from '../calendar/useCalendarDays'
 import { useProgress } from '../calendar/useProgress'
 import { useNavigation } from '../calendar/navigation'
 
-export default function App({ role, onOpenWelcome }: { role: AccessRole; onOpenWelcome: () => void }) {
+export default function App({ role, onOpenWelcome, onSignOut }: {
+  role: AccessRole
+  onOpenWelcome: () => void
+  onSignOut: () => void
+}) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
   const { day, selectedDay, screen, listView, navigate, toggleView, returnToCalendar } = useNavigation(availableDay)
@@ -55,7 +59,7 @@ export default function App({ role, onOpenWelcome }: { role: AccessRole; onOpenW
       </InfoButton>
       {listView ? (
         <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays}
-          onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} />
+          onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} onSignOut={onSignOut} />
       ) : (
         <AdventRoom activeDay={availableDay} currentDay={currentDay} wonDays={wonDays} onOpenDay={day => navigate('day', day)} />
       )}

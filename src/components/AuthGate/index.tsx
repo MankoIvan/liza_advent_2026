@@ -10,7 +10,7 @@ import * as S from './styles'
 
 type Props = {
   initialPassword: string | null
-  children: (role: AccessRole, onOpenWelcome: () => void) => ReactNode
+  children: (role: AccessRole, onOpenWelcome: () => void, onSignOut: () => void) => ReactNode
 }
 
 type Attempt = {
@@ -78,9 +78,14 @@ export function AuthGate({ initialPassword, children }: Props) {
     setAttempt({ password, automatic: false })
   }
 
+  function signOut() {
+    saveAccess(null)
+    setRole(null)
+  }
+
   return (
     <>
-      {role && <div inert={opening}>{children(role, () => setWelcome(true))}</div>}
+      {role && <div inert={opening}>{children(role, () => setWelcome(true), signOut)}</div>}
       {role && welcome && !opening && (
         <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
           <S.WelcomePicture src={welcomePostcard} alt="За ноутбуком у ёлки автор календаря думает о Лизе. На мониторе — пятнадцать окошек." />

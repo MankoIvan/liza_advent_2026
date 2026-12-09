@@ -7,6 +7,24 @@ async function enter(page: Page, role: 'admin' | 'user', hash: string) {
   await page.getByRole('button', { name: 'К календарю' }).click()
 }
 
+test('выход из списка сбрасывает сессию и позволяет войти с другим паролем', async ({ page }) => {
+  await enter(page, 'admin', '#list')
+  await expect(page.getByRole('button', { name: 'Открытка, день 15' })).toBeEnabled()
+  await page.evaluate(() => localStorage.setItem('advent-preview-day-1', 'won'))
+
+  await page.getByRole('button', { name: 'Выйти', exact: true }).click()
+  const password = page.getByLabel('Пароль')
+  await expect(password).toBeVisible()
+  await expect(password).toHaveValue('')
+  await page.reload()
+  await password.fill('test-user')
+  await page.getByRole('button', { name: 'Открыть конверт' }).click()
+
+  await expect(page.getByRole('heading', { name: 'Дни календаря' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Открытка, день 15' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Открытка, день 1', exact: true })).toBeEnabled()
+})
+
 test('каталог открывает нужную игру, админ смотрит открытку и возвращается в список', async ({ page }) => {
   await enter(page, 'admin', '#list')
   await page.getByRole('button', { name: 'Играть, день 1', exact: true }).click()
@@ -195,4 +213,19 @@ test('новая сессия пропускает уже показанное �
   await expect(next.getByRole('dialog')).toHaveCount(0)
   await info.click()
   await expect(next.getByRole('dialog')).toHaveAccessibleName('Лиза, это тебе!')
+})
+
+test('таймер ближайшего дня переходит на следующее окошко в московскую полночь', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-16T20:59:50Z') })
+  await page.clock.pauseAt(new Date('2026-12-16T20:59:58Z'))
+  await page.goto('?password=test-user&day=auto')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  const timer = page.getByRole('timer')
+  await expect(timer).toHaveText('0 мин 2 с')
+  await page.getByRole('button', { name: 'Список дней' }).click()
+  await expect(page.getByRole('listitem').filter({ has: timer })).toContainText('День 1')
+  await page.clock.runFor(2000)
+  await expect(timer).toHaveAccessibleName('До открытия дня 2')
+  await page.getByRole('button', { name: 'В гостиную' }).click()
+  await expect(page.getByRole('button', { name: '18 декабря, закрыто' }).getByRole('timer')).toBeVisible()
 })

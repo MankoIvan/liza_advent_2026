@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
 import { decemberDate } from '../../calendar/dates'
 import { days, dayNumbers } from '../../calendar/days'
+import { DayCountdown } from '../DayCountdown'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
 
@@ -46,6 +47,7 @@ export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props)
                     <rect x="3.5" y="7" width="9" height="7" rx="1.2" />
                   </S.Lock>
                   {day}
+                  {day === activeDay + 1 && <DayCountdown day={day} />}
                 </S.WindowButton>
               )
             }

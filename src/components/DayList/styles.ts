@@ -4,7 +4,20 @@ export const Page = styled.main`
   padding: 16px clamp(12px, 2vw, 32px) 24px;
   background: var(--night);
   min-height: 100svh;
-  h1 { padding-left: 56px; margin-bottom: 18px; font: 400 clamp(25px, 4vw, 34px)/44px Georgia, serif; }
+  h1 { padding-inline: 56px; margin-bottom: 18px; font: 400 clamp(25px, 4vw, 34px)/44px Georgia, serif; }
+`
+
+export const SignOutButton = styled.button`
+  display: block;
+  min-height: 44px;
+  margin: 12px auto 0;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold);
+  font-size: 14px;
+  &:hover { background: #394334; }
 `
 
 export const List = styled.ol`

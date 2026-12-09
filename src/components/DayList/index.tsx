@@ -3,6 +3,7 @@ import { decemberDate } from '../../calendar/dates'
 import { days, dayNumbers } from '../../calendar/days'
 import { games } from '../../games/registry'
 import { CalendarIcon } from '../CalendarIcon'
+import { DayCountdown } from '../DayCountdown'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
 
@@ -13,9 +14,10 @@ type Props = {
   wonDays: ReadonlySet<number>
   onPlay: (day: number) => void
   onPostcard: (day: number) => void
+  onSignOut: () => void
 }
 
-export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, onPlay, onPostcard }: Props) {
+export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, onPlay, onPostcard, onSignOut }: Props) {
   return (
     <S.Page>
       <h1>Дни календаря</h1>
@@ -30,7 +32,11 @@ export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, on
           return (
             <S.Row key={day} aria-disabled={locked} aria-current={day === currentDay ? 'date' : undefined}>
               {day === currentDay && !locked && !won && <DaySparks />}
-              <S.Day><strong>День {day}</strong><span>{decemberDate(day)} декабря</span></S.Day>
+              <S.Day>
+                <strong>День {day}</strong>
+                <span>{decemberDate(day)} декабря</span>
+                {day === availableDay + 1 && <DayCountdown day={day} />}
+              </S.Day>
               <S.Action disabled={locked || unavailable} onClick={() => onPlay(day)} aria-label={`${playLabel}, день ${day}`} title={playLabel}>
                 <CalendarIcon name={won ? config.game : 'game'} />
                 {locked && <img src={brassLock} alt="" />}
@@ -43,6 +49,7 @@ export function DayList({ canOpenPostcard, availableDay, currentDay, wonDays, on
           )
         })}
       </S.List>
+      <S.SignOutButton type="button" onClick={onSignOut}>Выйти</S.SignOutButton>
     </S.Page>
   )
 }

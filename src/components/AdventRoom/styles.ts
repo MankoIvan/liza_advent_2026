@@ -92,6 +92,18 @@ export const WindowButton = styled.button`
     font-size: 19px;
   }
 
+  > [role='timer'] {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: #231e16;
+    color: #f4ddb3;
+    pointer-events: none;
+  }
+
   &[data-state='today'] {
     width: 106px;
     height: 81px;
