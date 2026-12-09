@@ -53,6 +53,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./memory')),
   },
+  food: {
+    title: 'Кууушать',
+    intro: 'Лиза, я есть хочу! Сегодня ты играешь за меня. Если с неба упадёт пицца, подставь мои ладошки. А если кабачки — уводи меня скорее!',
+    outro: 'Спасибо, Лиза! Ты накормила меня моими любимыми блюдами. Я сыт и счастлив!',
+    preview: {
+      src: new URL('./food/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза подаёт мне блюдо под серебряной крышкой, а я жду с закрытыми глазами',
+    },
+    postcard: {
+      src: new URL('./food/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Я поднимаю кулаки и кричу «Спасибо!!», а Лиза улыбается за столом',
+    },
+    icon: 'M5 3v6q0 3 3 3t3-3V3M8 3v18M19 3q-5 3-5 10h5m0-10v18',
+    layout: 'compact',
+    Component: lazy(() => import('./food')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

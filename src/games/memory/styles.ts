@@ -3,28 +3,14 @@ import styled, { keyframes } from 'styled-components'
 export const Game = styled.section`
   display: grid;
   gap: 10px;
-  width: min(100%, max(280px, 42svh), 480px);
-  h1 { font-size: clamp(32px, 6vw, 46px); }
+  width: min(100%, 560px);
   p { color: #e4d5b0; }
-`
-
-export const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  dl { gap: 14px; margin: 0; }
-`
-
-export const Pairs = styled.output`
-  color: var(--gold);
-  font-variant-numeric: tabular-nums;
 `
 
 export const Board = styled.div<{ $columns: number }>`
   position: relative;
   display: grid;
+  --rows: ${({ $columns }) => $columns === 2 ? 2 : 6};
   grid-template-columns: repeat(${({ $columns }) => $columns}, minmax(0, 1fr));
   gap: 5px;
   padding: 5px;
@@ -47,6 +33,7 @@ export const Card = styled.button`
   --tile-frame: #302319;
   width: 100%;
   aspect-ratio: 1;
+  max-height: max(44px, calc((100svh - 234px) / var(--rows)));
   padding: 0;
   border: 0;
   border-radius: 4px;

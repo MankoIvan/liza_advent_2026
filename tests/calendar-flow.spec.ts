@@ -94,7 +94,7 @@ test('победа в парах открывает открытку и сохр
 test('старая победа в змейке без записи рекорда сохраняет достигнутую цель', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('advent-preview-day-1', 'won'))
   await enter(page, 'user', '#game-1')
-  await expect(page.getByText('Рекорд 100')).toBeVisible()
+  await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('100')
   await expect(page.getByRole('button', { name: 'Открыть открытку' })).toBeVisible()
 })
 
@@ -145,12 +145,12 @@ test('пауза сохраняет плитку при просмотре от�
 })
 
 test('день без игры показывает заглушку и сохраняет доступ админа к открытке', async ({ page }) => {
-  await enter(page, 'admin', '#game-3')
+  await enter(page, 'admin', '#game-4')
   await expect(page.getByRole('heading', { name: 'Игра пока недоступна' })).toBeVisible()
-  await page.evaluate(() => { location.hash = 'day-3' })
+  await page.evaluate(() => { location.hash = 'day-4' })
   await expect(page.getByRole('button', { name: 'Игра недоступна' })).toBeDisabled()
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
-  await expect(page).toHaveURL(/#postcard-3$/)
+  await expect(page).toHaveURL(/#postcard-4$/)
 })
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {

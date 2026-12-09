@@ -1,0 +1,87 @@
+import { expect, test } from '@playwright/test'
+import { advance, dishes, newRound } from '../src/games/food/game'
+
+test('девять любимых блюд дают очки, три нелюбимых снимают жизнь, пропуск безопасен', () => {
+  for (const [kind, [name]] of dishes.entries()) {
+    const bad = ['fish', 'zucchini', 'tom-yum'].includes(name)
+    const round = { ...newRound(), drops: [{ id: 1, kind, x: 50, y: 75 }] }
+    expect(advance(round, 50, 50)).toMatchObject({ score: bad ? 0 : 10, lives: bad ? 2 : 3, sad: bad ? 700 : 0 })
+    expect(advance(round, 50, 10)).toMatchObject({ score: 0, lives: 3 })
+  }
+})
+
+test('на третьем дне работают управление, пауза, открытие открытки и возврат в партию', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .5 })
+  await page.goto('?password=test-user&day=3#game-3')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(button('Открыть открытку')).toBeDisabled()
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1500))
+  await button('Начать игру').dispatchEvent('click')
+  const hero = page.getByAltText('Персонаж')
+  const origin = (await hero.boundingBox())!
+  await page.keyboard.down('ArrowLeft')
+  await page.clock.runFor(270)
+  await page.keyboard.up('ArrowLeft')
+  expect((await hero.boundingBox())!.x).toBeLessThan(origin.x)
+  const moved = (await hero.boundingBox())!
+  await page.mouse.move(moved.x + moved.width / 2, moved.y + moved.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(origin.x + origin.width / 2, moved.y + moved.height / 2)
+  await page.mouse.up()
+  await page.clock.runFor(100)
+  expect(Math.abs((await hero.boundingBox())!.x - origin.x)).toBeLessThan(2)
+  await page.clock.runFor(17400)
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await page.clock.runFor(1900)
+  await expect(page.getByText('Открытка твоя!')).toHaveCount(0)
+  await expect(button('Открыть открытку')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  const score = await page.getByLabel('Очки').textContent()
+  await button('Открыть открытку').dispatchEvent('click')
+  await page.clock.runFor(4000)
+  await button('К игре').dispatchEvent('click')
+  await expect(button('Продолжить')).toBeVisible()
+  await expect(page.getByLabel('Очки')).toHaveText(score!)
+})
+
+test('нелюбимое блюдо светится в полёте, после третьего появляется сытый герой', async ({ page }) => {
+  await page.goto('?password=test-user&day=3#game-3')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1500))
+  await page.evaluate(() => {
+    let pickDish = false
+    Math.random = () => {
+      pickDish = !pickDish
+      return pickDish ? .8 : .5
+    }
+  })
+  await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
+  await page.clock.runFor(500)
+  await expect(page.getByAltText('Рыба').first()).toHaveCSS('filter', /drop-shadow/)
+  await page.clock.runFor(4500)
+  await expect(page.getByAltText('Сытый и довольный после обеда')).toBeVisible()
+  await page.getByRole('button', { name: 'Сыграть ещё' }).dispatchEvent('click')
+  await expect(page.getByAltText('Персонаж')).toBeVisible()
+})
+
+test('повторная партия скрывает цель и ненадолго отмечает новый рекорд', async ({ page }) => {
+  await page.addInitScript(() => {
+    Math.random = () => .5
+    localStorage.setItem('advent-preview-day-3', 'won')
+    localStorage.setItem('advent-record-food', '150')
+  })
+  await page.goto('?password=test-user&day=3#game-3')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  await expect(page.getByLabel('Очки')).toHaveText('✓ 0')
+  await expect(page.getByText(/150 очков/)).toHaveCount(0)
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1500))
+  await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
+  await page.clock.runFor(18500)
+  await expect(page.getByText('Новый рекорд!')).toBeVisible()
+  await page.clock.runFor(1900)
+  await expect(page.getByText('Новый рекорд!')).toHaveCount(0)
+})

@@ -1,8 +1,8 @@
+import { GameHeader } from '../../components/GameHeader'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { games } from '../registry'
 import type { GameProps } from '../types'
-import { BackButton, Title } from '../../components/GamePage/styles'
-import { MemoryTimes } from './MemoryTimes'
+import { BackButton } from '../../components/GamePage/styles'
 import { formatMemoryTime, readMemoryRecord, saveMemoryRecord } from './record'
 import * as S from './styles'
 
@@ -115,12 +115,10 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
 
   return (
     <S.Game>
-      <Title id="game-page-title">{games.memory.title}</Title>
-      <S.Header>
-        <S.Pairs aria-label="Найдено пар">Пары: {matched.length / 2} / {pairCount}</S.Pairs>
-        <MemoryTimes elapsed={Math.floor(elapsed / 100)} best={best} />
-        {phase === 'playing' && <BackButton onClick={pause}>Пауза</BackButton>}
-      </S.Header>
+      <GameHeader title={games.memory.title} scoreLabel="Пары" score={`${matched.length / 2} / ${pairCount}`}
+        record={best === null ? null : formatMemoryTime(best, 'tenths')}
+        extra={{ label: 'Время', value: formatMemoryTime(Math.floor(elapsed / 100)) }}
+        onPause={phase === 'playing' ? pause : undefined} />
       <S.Board $columns={columns} data-won={phase === 'won'}>
         {deck.map(({ src, name }, index) => {
           const found = matched.includes(index)

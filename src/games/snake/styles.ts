@@ -12,18 +12,6 @@ export const Game = styled.section`
   .soap { clip-path: polygon(1% 21%, 85% 12%, 98% 22%, 99% 74%, 8% 88%, 4% 75%); }
 `
 
-export const Heading = styled.header`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  h1 { font: 400 clamp(36px, 7vw, 56px)/1 Georgia, serif; }
-  min-height: 48px; gap: 6px;
-  div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px 10px; align-items: center; }
-  small { color: #e4d5b0; }
-  output[data-completed="true"] { color: #a6e7b6; }
-  output { color: var(--gold); font: 500 20px Georgia, serif; font-variant-numeric: tabular-nums; }
-`
-
 export const Board = styled.div`
   position: relative;
   aspect-ratio: 1;

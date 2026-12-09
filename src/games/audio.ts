@@ -1,19 +1,19 @@
-type Sound = 'turn' | 'chocolate' | 'soap' | 'lost'
+type Sound = 'turn' | 'good' | 'bad' | 'lost'
 
 export function playSound(context: AudioContext | null, sound: Sound) {
   if (context?.state !== 'running') return
   const notes = {
     lost: [392, 311.13, 293.66, 196],
     turn: [420],
-    chocolate: [659, 831, 988],
-    soap: [247, 175, 123],
+    good: [659, 831, 988],
+    bad: [247, 175, 123],
   }[sound]
-  const length = { turn: 0.045, chocolate: 0.12, soap: 0.12, lost: 0.28 }[sound]
+  const length = { turn: 0.045, good: 0.12, bad: 0.12, lost: 0.28 }[sound]
   notes.forEach((frequency, i) => {
     const start = context.currentTime + i * length * 0.7
     const tone = context.createOscillator()
     const gain = context.createGain()
-    tone.type = sound === 'soap' ? 'triangle' : 'sine'
+    tone.type = sound === 'bad' ? 'triangle' : 'sine'
     tone.frequency.value = frequency
     gain.gain.setValueAtTime(0, start)
     gain.gain.linearRampToValueAtTime(sound === 'turn' ? 0.045 : 0.12, start + 0.008)
@@ -25,15 +25,24 @@ export function playSound(context: AudioContext | null, sound: Sound) {
   })
 }
 
-// Eight bars in 3/4. Zero leaves a beat of silence between phrases.
-const melody = [
-  76, 0, 79, 78, 74, 0, 71, 74, 78, 76, 0, 0,
-  72, 76, 79, 81, 79, 76, 74, 71, 69, 67, 0, 0,
-]
-const bass = [55, 50, 55, 52, 48, 53, 50, 55]
+const music = {
+  snake: {
+    beat: .48, bassStep: 3, sustain: 1.8,
+    melody: [76, 0, 79, 78, 74, 0, 71, 74, 78, 76, 0, 0, 72, 76, 79, 81, 79, 76, 74, 71, 69, 67, 0, 0],
+    bass: [55, 50, 55, 52, 48, 53, 50, 55],
+  },
+  food: {
+    beat: .22, bassStep: 4, sustain: .9,
+    melody: [
+      72, 0, 76, 79, 0, 76, 81, 79, 74, 77, 0, 81, 79, 77, 74, 0,
+      76, 0, 79, 84, 83, 0, 81, 79, 77, 74, 0, 71, 72, 0, 0, 0,
+    ],
+    bass: [48, 52, 50, 55, 48, 57, 55, 48],
+  },
+}
 
-export function startMusic(context: AudioContext) {
-  const beat = 0.48
+export function startMusic(context: AudioContext, game: keyof typeof music) {
+  const { beat, melody, bass, bassStep, sustain } = music[game]
   const rate = 22050
   const buffer = context.createBuffer(1, Math.round(melody.length * beat * rate), rate)
   const samples = buffer.getChannelData(0)
@@ -49,8 +58,8 @@ export function startMusic(context: AudioContext) {
     }
   }
 
-  melody.forEach((note, i) => { if (note) addNote(note, i, 1.8, 0.019) })
-  bass.forEach((note, bar) => addNote(note, bar * 3, 2.9, 0.012))
+  melody.forEach((note, i) => { if (note) addNote(note, i, sustain, 0.019) })
+  bass.forEach((note, bar) => addNote(note, bar * bassStep, bassStep - .1, 0.012))
 
   const source = context.createBufferSource()
   source.buffer = buffer

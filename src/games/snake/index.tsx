@@ -1,3 +1,4 @@
+import { GameHeader } from '../../components/GameHeader'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { games } from '../registry'
@@ -9,7 +10,7 @@ import { PrimaryButton } from '../../ui/PrimaryButton'
 import { initialGame, itemPoints, stepMs, size, soapLifetime, targets, updateGame } from './game'
 import type { Action, Direction, Game } from './game'
 import { pose } from './motion'
-import { playSound, startMusic } from './feedback'
+import { playSound, startMusic } from '../audio'
 import * as S from './styles'
 
 const keys: Record<string, Direction> = {
@@ -65,7 +66,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
       run.celebrated = true
       setMilestone(run.replay ? 'Новый рекорд!' : 'Открытка твоя!')
     }
-    playSound(audio.current, bitter ? 'soap' : 'chocolate')
+    playSound(audio.current, bitter ? 'bad' : 'good')
     if (bitter) {
       clock.current.soap = 0
       board.current?.animate([
@@ -140,7 +141,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
     window.addEventListener('popstate', onNavigate)
     window.addEventListener('keydown', onKey)
     document.addEventListener('visibilitychange', onHidden)
-    const stopMusic = audio.current && startMusic(audio.current)
+    const stopMusic = audio.current && startMusic(audio.current, 'snake')
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('popstate', onNavigate)
@@ -181,16 +182,9 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: 'Игра окончена', full: 'Поле заполнено!', playing: '' }[game.status]
   return (
     <S.Game>
-      <S.Heading>
-        <h1 id="game-page-title">{games.snake.title}</h1>
-        <div>
-          {completed && <small>Рекорд {best}</small>}
-          <output aria-label="Очки" data-completed={completed}>
-            {completed && '✓ '}{game.score}{!completed && ` / ${target}`}
-          </output>
-          {playing && <S.Secondary type="button" ref={pauseButton} onClick={() => apply({ type: 'pause' })}>Пауза</S.Secondary>}
-        </div>
-      </S.Heading>
+      <GameHeader title={games.snake.title} record={best || null}
+        score={<span data-completed={completed}>{completed && '✓ '}{game.score}{!completed && ` / ${target}`}</span>}
+        pauseRef={pauseButton} onPause={playing ? () => apply({ type: 'pause' }) : undefined} />
       <S.Board ref={board} aria-label="Игровое поле" onPointerDown={event => {
         if (!playing || !event.isPrimary || event.button !== 0) return
         event.currentTarget.setPointerCapture(event.pointerId)
