@@ -1,4 +1,4 @@
-export const targets = { user: 150, admin: 10 }
+export const targets = { normal: 150, easy: 10 }
 export const dishes = [
   ['cutlets', 'Котлеты'], ['pasta', 'Паста'], ['burger', 'Бургер'],
   ['pie', 'Пирог'], ['pizza', 'Пицца'], ['salad', 'Салат'],
@@ -14,8 +14,8 @@ export type Round = {
   time: number; nextDrop: number; drops: Drop[]; score: number; lives: number
 }
 
-export function newRound(): Round {
-  return { x: 50, direction: 1, walking: 0, sad: 0, time: 0, nextDrop: 0, drops: [], score: 0, lives: 3 }
+export function newRound(lives: number): Round {
+  return { x: 50, direction: 1, walking: 0, sad: 0, time: 0, nextDrop: 0, drops: [], score: 0, lives }
 }
 
 export function advance(round: Round, dt: number, requestedX: number, random = Math.random): Round {

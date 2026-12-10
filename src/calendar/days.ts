@@ -3,8 +3,6 @@ import type { GameId } from '../games/registry'
 export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15
 
 export type PostcardContent = {
-  title: string
-  giftUrl?: `https://${string}`
   description: string
 }
 
@@ -15,7 +13,6 @@ type DayConfig = {
 }
 
 const postcard = {
-  title: 'Лиза, с первым снегом!',
   description: 'Пусть в декабре у тебя будет побольше таких вечеров: можно укутаться в плед, открыть книгу и никуда не спешить.',
 }
 
@@ -35,7 +32,7 @@ export const days = {
   5: {
     game: 'cities',
     window: { desktop: [9, 52], mobile: [17, 49] },
-    postcard: { title: 'Куда дальше, Лиза?', description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
+    postcard: { description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
   },
   6: { game: 'unavailable', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
   7: { game: 'unavailable', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },

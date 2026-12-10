@@ -37,17 +37,33 @@ export const Row = styled.li`
   padding: 5px 8px 5px 16px;
   border: 1px solid #9b8354;
   border-radius: 6px;
-  background: var(--paper);
-  color: var(--ink);
-  &[aria-current='date'] { border-color: var(--gold); background: var(--wine); color: var(--paper); }
-  &[aria-disabled='true'] { background: #30372e; border-color: #515647; color: #c4c7b8; }
+  background: var(--day-available);
+  color: var(--paper);
+  &[aria-current='date'] { border-color: var(--gold); background: var(--day-today); }
+  &[data-won='true'] {
+    background: var(--day-done);
+    &:not([aria-current='date']) { border-color: #88a67c; }
+  }
+  &[aria-disabled='true'] { background: var(--day-locked); border-color: #515647; color: #c4c7b8; }
 `
 
 export const Day = styled.div`
   flex: 1;
-  strong, span { display: block; }
+  > span { display: block; font-size: 13px; }
+`
+
+export const DayHeading = styled.div`
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+
   strong { font: 400 21px/1.2 Georgia, serif; }
-  span { font-size: 13px; }
+
+  [role='timer']::before {
+    content: '·';
+    margin-inline-end: 6px;
+  }
 `
 
 export const Action = styled.button`

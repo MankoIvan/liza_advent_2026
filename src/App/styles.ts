@@ -8,6 +8,10 @@ export const GlobalStyle = createGlobalStyle`
     --ink: #2e2119;
     --gold: #f3d18f;
     --wine: #672627;
+    --day-available: #100e0ca8;
+    --day-today: #782f29;
+    --day-done: #324333;
+    --day-locked: #343631ed;
     font: 16px/1.45 system-ui, sans-serif;
     color: var(--paper);
     background: var(--night);

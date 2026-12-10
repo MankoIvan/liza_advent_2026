@@ -23,7 +23,7 @@ function shuffled<T>(items: T[]) {
   return copy
 }
 
-export function deal(admin: boolean) {
-  return shuffled(cards).slice(0, admin ? 1 : cards.length)
+export function deal(easyMode: boolean) {
+  return shuffled(cards).slice(0, easyMode ? 1 : cards.length)
     .map(card => ({ ...card, options: shuffled(card.options) }))
 }

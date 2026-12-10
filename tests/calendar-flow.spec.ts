@@ -40,6 +40,43 @@ test('каталог открывает нужную игру, админ смо
   await expect(page.getByRole('heading', { name: 'Memory Tiles' })).toBeVisible()
 })
 
+test('администратор видит иконки игр до победы в обоих видах календаря', async ({ page }) => {
+  await enter(page, 'admin', '')
+  const room = page.getByRole('region', { name: 'Адвент-календарь в гостиной' })
+  await expect(room.getByRole('button', { name: /22 декабря/ }).locator('svg')).toHaveCount(0)
+  await expect(room.getByRole('button', { name: /17 декабря/ }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
+  await page.getByRole('button', { name: 'Список дней' }).click()
+  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 6', exact: true })
+  await expect(unavailable).toBeDisabled()
+  await expect(unavailable.locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+  const play = page.getByRole('button', { name: 'Играть, день 1', exact: true })
+  await expect(play.locator('svg path')).toHaveAttribute('d', games.snake.icon)
+})
+
+test('Лиза видит иконки пройденных игр в списке и гостиной', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('advent-preview-day-1', 'won')
+    localStorage.setItem('advent-preview-day-3', 'won')
+  })
+  await enter(page, 'user', '#list')
+  const row = (day: number) => page.getByRole('listitem').filter({ has: page.getByText(`День ${day}`, { exact: true }) })
+  for (const day of [1, 3]) {
+    await expect(row(day)).toHaveCSS('background-color', 'rgb(50, 67, 51)')
+  }
+  await expect(row(3)).toHaveAttribute('aria-current', 'date')
+  await expect(row(2)).toHaveCSS('background-color', 'rgba(16, 14, 12, 0.66)')
+  await expect(page.getByText(/^(Не )?пройден$/i)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Играть ещё в «Змейка», день 1', exact: true }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
+  await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+  await expect(page.getByRole('button', { name: 'Игра пока недоступна, день 6', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+  await page.getByRole('button', { name: 'В гостиную' }).click()
+  const day = page.getByRole('button', { name: '17 декабря, игра пройдена' })
+  await expect(day.locator('svg path')).toHaveAttribute('d', games.snake.icon)
+  await expect(page.getByRole('button', { name: '18 декабря, играть' }).locator('svg')).toHaveCount(0)
+  await day.locator('svg').click()
+  await expect(page).toHaveURL(/#day-1$/)
+})
+
 test('до победы в превью доступны игра и заблокированная открытка', async ({ page }) => {
   await enter(page, 'user', '#day-1')
   const preview = page.getByRole('dialog')
@@ -52,15 +89,34 @@ test('старая локальная победа сразу открывает
   await enter(page, 'user', '#game-2')
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
   await expect(page).toHaveURL(/#postcard-2$/)
-  const paragraphs = page.getByRole('dialog').locator('figcaption p')
-  await expect(paragraphs.nth(0)).toContainText('Все пары на месте!')
-  await expect(paragraphs.nth(1)).toContainText('Посмотри под пледом на кресле.')
+  const dialog = page.getByRole('dialog', { name: games.memory.title })
+  await expect(dialog.getByText('Все пары на месте!')).toBeVisible()
+  const hint = dialog.getByText('Посмотри под пледом на кресле.')
+  const spoiler = dialog.getByRole('button', { name: 'Показать подсказку к подарку' })
+  await expect(hint).toBeHidden()
+  await expect(spoiler).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(spoiler).toHaveCSS('animation-name', 'none')
+  await expect(spoiler).toHaveCSS('transition-duration', '0s')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(spoiler).not.toHaveCSS('animation-name', 'none')
+  await expect(spoiler).toHaveCSS('transition-property', 'opacity, visibility')
+  await spoiler.click()
+  await expect(hint).toBeVisible()
+  await expect(hint).toHaveCSS('opacity', '1')
+  await expect(hint).toBeFocused()
+  await dialog.getByRole('button', { name: 'К игре' }).click()
+  await page.getByRole('button', { name: 'Открыть открытку' }).click()
+  await expect(spoiler).toBeVisible()
+  await expect(hint).toBeHidden()
 })
 
 test('победа в браузере не открывает будущий день раньше даты', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('advent-preview-day-4', 'won'))
   await enter(page, 'user', '#list')
-  await expect(page.getByRole('button', { name: 'Открытка, день 4', exact: true })).toBeDisabled()
+  const postcard = page.getByRole('button', { name: 'Открытка, день 4', exact: true })
+  await expect(postcard).toBeDisabled()
+  await expect(page.getByRole('listitem').filter({ has: postcard })).toHaveCSS('background-color', 'rgba(52, 54, 49, 0.93)')
+  await expect(page.locator('li[aria-current="date"]')).toHaveCSS('background-color', 'rgb(120, 47, 41)')
 })
 
 test('победа в парах открывает открытку и сохраняет рекорд между партиями без хранилища', async ({ page }) => {
@@ -167,6 +223,7 @@ test('день без игры показывает заглушку и сохр
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {
   await enter(page, 'user', '#game-2')
+  await expect(page.getByRole('checkbox', { name: 'Легкий режим' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Начать игру' }).click()
   const cards = page.getByRole('button', { name: /^Открыть карточку/ })
   for (const [width, height] of [[375, 667], [1280, 800]]) {
@@ -180,6 +237,32 @@ test('поле Memory Tiles помещается на экране в четыр
     await expect(cards.last()).toBeInViewport({ ratio: 1 })
   }
 })
+
+for (const { day, label, easy, normal } of [
+  { day: 1, label: 'Очки', easy: '0 / 10', normal: '0 / 100' },
+  { day: 2, label: 'Пары', easy: '0 / 2', normal: '0 / 12' },
+  { day: 3, label: 'Очки', easy: '0 / 10', normal: '0 / 150' },
+  { day: 5, label: 'Вопрос', easy: '1 из 1', normal: '1 из 10' },
+]) {
+  test(`администратор меняет сложность только перед стартом, день ${day}`, async ({ page }) => {
+    await page.goto(`?password=test-admin#game-${day}`)
+    await page.getByRole('button', { name: 'К календарю' }).click()
+    const mode = page.getByRole('checkbox', { name: 'Легкий режим' })
+    const score = page.getByLabel(label, { exact: true })
+    await expect(mode).toBeChecked()
+    await expect(score).toHaveText(easy)
+    await mode.uncheck()
+    await expect(score).toHaveText(normal)
+    await page.getByRole('button', { name: 'Начать игру' }).click()
+    await expect(mode).toHaveCount(0)
+    await expect(score).toHaveText(normal)
+    if (day === 3) await expect(page.getByLabel('Жизни: 3')).toBeVisible()
+    await page.getByRole('button', { name: 'Пауза', exact: true }).click()
+    await expect(page.getByRole('button', { name: 'Продолжить' })).toBeVisible()
+    await expect(mode).toHaveCount(0)
+    await expect(score).toHaveText(normal)
+  })
+}
 
 test('админ собирает две пары и сохраняет отдельный рекорд', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.9999 })
@@ -235,7 +318,9 @@ test('таймер ближайшего дня переходит на след�
   const timer = page.getByRole('timer')
   await expect(timer).toHaveText('0 мин 2 с')
   await page.getByRole('button', { name: 'Список дней' }).click()
-  await expect(page.getByRole('listitem').filter({ has: timer })).toContainText('День 1')
+  const dayHeading = page.getByText('День 1', { exact: true })
+  await expect(dayHeading.locator('+ [role="timer"]')).toHaveText('0 мин 2 с')
+  expect(await timer.evaluate(element => getComputedStyle(element, '::before').content)).toBe('"·"')
   await page.clock.runFor(2000)
   await expect(timer).toHaveAccessibleName('До открытия дня 2')
   await page.getByRole('button', { name: 'В гостиную' }).click()

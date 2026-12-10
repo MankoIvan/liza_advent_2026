@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import { GameHeader } from '../../components/GameHeader'
+import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../boardStyles'
 import { games } from '../registry'
-import type { GameProps } from '../types'
+import type { GameDifficulty, GameProps } from '../types'
 import { deal } from './game'
 import { Answers, Board, Flight } from './styles'
 
 const route = 'M22 170C78 175 162 95 119 79S98 169 180 124S227 48 284 42'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'finished'
+const recordKeys = { normal: 'advent-record-cities', easy: 'advent-record-cities-admin' }
 
 function readBest(key: string, limit: number) {
   try {
@@ -20,9 +22,9 @@ function readBest(key: string, limit: number) {
 }
 
 export default function Cities({ role, completed, onWin, onPostcard }: GameProps) {
-  const admin = role === 'admin'
-  const recordKey = admin ? 'advent-record-cities-admin' : 'advent-record-cities'
-  const [cards, setCards] = useState(() => deal(admin))
+  const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
+  const recordKey = recordKeys[difficulty]
+  const [cards, setCards] = useState(() => deal(difficulty === 'easy'))
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
@@ -31,6 +33,13 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
   const card = cards[index]
   const won = phase === 'finished' && score === cards.length
   const playing = phase === 'playing'
+
+  function changeDifficulty(next: GameDifficulty) {
+    const nextCards = deal(next === 'easy')
+    setDifficulty(next)
+    setCards(nextCards)
+    setBest(readBest(recordKeys[next], nextCards.length))
+  }
 
   useEffect(() => {
     if (!playing) return
@@ -46,7 +55,7 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
 
   function play() {
     if (phase === 'finished') {
-      setCards(deal(admin))
+      setCards(deal(difficulty === 'easy'))
       setIndex(0)
       setScore(0)
     }
@@ -99,10 +108,11 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
           <h2>{message}</h2>
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
+        {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
         <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'finished' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
         <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
       </Overlay>}
     </Board>
-    <p>{admin ? 'Угадай место по рисунку.' : 'Угадай все 10 мест по рисункам. Выбирай один из четырёх ответов. Результат узнаешь в конце.'}</p>
+    <p>{difficulty === 'easy' ? 'Угадай место по рисунку.' : 'Угадай все 10 мест по рисункам. Выбирай один из четырёх ответов. Результат узнаешь в конце.'}</p>
   </Game>
 }

@@ -62,16 +62,16 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
         i
       </InfoButton>
       {listView ? (
-        <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays}
+        <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays} showAllGameIcons={role === 'admin'}
           onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} onSignOut={onSignOut} />
       ) : (
-        <AdventRoom activeDay={availableDay} currentDay={currentDay} wonDays={wonDays} onOpenDay={day => navigate('day', day)} />
+        <AdventRoom activeDay={availableDay} currentDay={currentDay} wonDays={wonDays} showAllGameIcons={role === 'admin'} onOpenDay={day => navigate('day', day)} />
       )}
       {selectedDay && (
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
           {showingPostcard ? (
             <>
-              <Postcard {...selectedDay.postcard} game={selectedDay.game} />
+              <Postcard key={day} {...selectedDay.postcard} game={selectedDay.game} />
               <PrimaryButton type="button" onClick={() => navigate('day', day)}>К карточке дня</PrimaryButton>
             </>
           ) : (

@@ -11,7 +11,7 @@ test('все 15 дней имеют игру, иллюстрацию и две �
     for (const value of [game.title, game.intro, game.outro, game.preview.src, game.preview.alt, game.postcard.src, game.postcard.alt]) {
       expect(value).toBeTruthy()
     }
-    expect(config.postcard.title && config.postcard.description).toBeTruthy()
+    expect(config.postcard.description).toBeTruthy()
     for (const position of Object.values(config.window)) {
       expect(position.every(n => n >= 0 && n <= 100)).toBe(true)
     }

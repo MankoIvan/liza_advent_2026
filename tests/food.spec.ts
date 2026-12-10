@@ -4,7 +4,7 @@ import { advance, dishes, newRound } from '../src/games/food/game'
 test('девять любимых блюд дают очки, три нелюбимых снимают жизнь, пропуск безопасен', () => {
   for (const [kind, [name]] of dishes.entries()) {
     const bad = ['fish', 'zucchini', 'tom-yum'].includes(name)
-    const round = { ...newRound(), drops: [{ id: 1, kind, x: 50, y: 75 }] }
+    const round = { ...newRound(3), drops: [{ id: 1, kind, x: 50, y: 75 }] }
     expect(advance(round, 50, 50)).toMatchObject({ score: bad ? 0 : 10, lives: bad ? 2 : 3, sad: bad ? 700 : 0 })
     expect(advance(round, 50, 10)).toMatchObject({ score: 0, lives: 3 })
   }
@@ -46,26 +46,33 @@ test('на третьем дне работают управление, пауз
   await expect(page.getByLabel('Очки')).toHaveText(score!)
 })
 
-test('нелюбимое блюдо светится в полёте, после третьего появляется сытый герой', async ({ page }) => {
-  await page.goto('?password=test-user&day=3#game-3')
-  await page.getByRole('button', { name: 'К календарю' }).click()
-  await page.clock.install()
-  await page.clock.pauseAt(new Date(Date.now() + 1500))
-  await page.evaluate(() => {
-    let pickDish = false
-    Math.random = () => {
-      pickDish = !pickDish
-      return pickDish ? .8 : .5
-    }
+for (const role of ['admin', 'user']) {
+  test(`нелюбимые блюда заканчивают партию после потери всех жизней (${role})`, async ({ page }) => {
+    const lives = role === 'admin' ? 1 : 3
+    await page.goto(`?password=test-${role}&day=3#game-3`)
+    await page.getByRole('button', { name: 'К календарю' }).click()
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(Date.now() + 1500))
+    await page.evaluate(() => {
+      let pickDish = false
+      Math.random = () => {
+        pickDish = !pickDish
+        return pickDish ? .8 : .5
+      }
+    })
+    await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
+    await page.clock.runFor(500)
+    await expect(page.getByAltText('Рыба').first()).toHaveCSS('filter', /drop-shadow/)
+    await page.clock.runFor(1800 + (lives - 1) * 1050)
+    await expect(page.getByLabel('Жизни: 1')).toBeVisible()
+    await page.clock.runFor(400)
+    await expect(page.getByLabel('Жизни: 0')).toHaveText('♡'.repeat(lives))
+    await expect(page.getByAltText('Сытый и довольный после обеда')).toBeVisible()
+    await page.getByRole('button', { name: 'Сыграть ещё' }).dispatchEvent('click')
+    await expect(page.getByAltText('Персонаж')).toBeVisible()
+    await expect(page.getByLabel(`Жизни: ${lives}`)).toHaveText('♥'.repeat(lives))
   })
-  await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
-  await page.clock.runFor(500)
-  await expect(page.getByAltText('Рыба').first()).toHaveCSS('filter', /drop-shadow/)
-  await page.clock.runFor(4500)
-  await expect(page.getByAltText('Сытый и довольный после обеда')).toBeVisible()
-  await page.getByRole('button', { name: 'Сыграть ещё' }).dispatchEvent('click')
-  await expect(page.getByAltText('Персонаж')).toBeVisible()
-})
+}
 
 test('повторная партия скрывает цель и ненадолго отмечает новый рекорд', async ({ page }) => {
   await page.addInitScript(() => {

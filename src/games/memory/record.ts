@@ -1,30 +1,30 @@
-import type { AccessRole } from '../../access'
+import type { GameDifficulty } from '../types'
 
-const recordKeys = { user: 'advent-record-memory-tiles', admin: 'advent-record-memory-tiles-admin' }
+const recordKeys = { normal: 'advent-record-memory-tiles', easy: 'advent-record-memory-tiles-admin' }
 
-const sessionBest: Record<AccessRole, number | null> = { user: null, admin: null }
+const sessionBest: Record<GameDifficulty, number | null> = { normal: null, easy: null }
 
 // Memory game scores are elapsed tenths of a second. Lower is better.
-export function readMemoryRecord(role: AccessRole): number | null {
+export function readMemoryRecord(difficulty: GameDifficulty): number | null {
   try {
-    const saved = localStorage.getItem(recordKeys[role])
+    const saved = localStorage.getItem(recordKeys[difficulty])
     if (saved !== null && /^\d+$/.test(saved)) {
       const time = Number(saved)
-      if (Number.isSafeInteger(time)) sessionBest[role] = Math.min(sessionBest[role] ?? Infinity, time)
+      if (Number.isSafeInteger(time)) sessionBest[difficulty] = Math.min(sessionBest[difficulty] ?? Infinity, time)
     }
   } catch {
     // Storage is optional.
   }
-  return sessionBest[role]
+  return sessionBest[difficulty]
 }
 
-export function saveMemoryRecord(role: AccessRole, elapsed: number) {
-  const previous = readMemoryRecord(role) ?? Infinity
+export function saveMemoryRecord(difficulty: GameDifficulty, elapsed: number) {
+  const previous = readMemoryRecord(difficulty) ?? Infinity
   if (elapsed >= previous) return { best: previous, isRecord: false }
 
-  sessionBest[role] = elapsed
+  sessionBest[difficulty] = elapsed
   try {
-    localStorage.setItem(recordKeys[role], String(elapsed))
+    localStorage.setItem(recordKeys[difficulty], String(elapsed))
   } catch {
     // The new record is still available during this visit.
   }

@@ -1,7 +1,8 @@
 import { GameHeader } from '../../components/GameHeader'
+import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { games } from '../registry'
-import type { GameProps } from '../types'
+import type { GameDifficulty, GameProps } from '../types'
 import { BackButton } from '../../components/GamePage/styles'
 import { formatMemoryTime, readMemoryRecord, saveMemoryRecord } from './record'
 import * as S from './styles'
@@ -34,17 +35,25 @@ function newAttempt(pairCount: number) {
 }
 
 type Phase = 'ready' | 'playing' | 'paused' | 'won'
+const pairCounts = { easy: 2, normal: tiles.length }
 
 export default function MemoryGame({ role, completed, onWin, onPostcard }: GameProps) {
-  const columns = role === 'admin' ? 2 : 4
-  const pairCount = role === 'admin' ? 2 : tiles.length
+  const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
+  const columns = difficulty === 'easy' ? 2 : 4
+  const pairCount = pairCounts[difficulty]
   const [attempt, setAttempt] = useState(() => newAttempt(pairCount))
   const [phase, setPhase] = useState<Phase>('ready')
   const [elapsed, setElapsed] = useState(0)
-  const [best, setBest] = useState(() => readMemoryRecord(role))
+  const [best, setBest] = useState(() => readMemoryRecord(difficulty))
   const [message, setMessage] = useState('')
   const start = useRef(0)
   const { deck, selected, matched, hideAt } = attempt
+
+  function changeDifficulty(next: GameDifficulty) {
+    setDifficulty(next)
+    setAttempt(newAttempt(pairCounts[next]))
+    setBest(readMemoryRecord(next))
+  }
 
   function pause() {
     setElapsed(performance.now() - start.current)
@@ -92,7 +101,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
     const next = [...matched, first, index]
     setAttempt({ ...attempt, selected: [], matched: next })
     if (next.length === deck.length) {
-      const result = saveMemoryRecord(role, Math.floor(time / 100))
+      const result = saveMemoryRecord(difficulty, Math.floor(time / 100))
       setBest(result.best)
       setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Все пары найдены!')
       setElapsed(time)
@@ -124,12 +133,13 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
           <S.Overlay>
             {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatMemoryTime(Math.floor(elapsed / 100))}</p></>}
             {phase === 'paused' && <h2>Пауза</h2>}
+            {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
             <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'won' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
             <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
           </S.Overlay>
         )}
       </S.Board>
-      <p>Открывай по две плитки и запоминай картинки. Найди {role === 'admin' ? 'обе пары' : 'все 12 пар'}.</p>
+      <p>Открывай по две плитки и запоминай картинки. Найди {difficulty === 'easy' ? 'обе пары' : 'все 12 пар'}.</p>
     </S.Game>
   )
 }

@@ -1,8 +1,9 @@
 import { GameHeader } from '../../components/GameHeader'
+import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { games } from '../registry'
-import type { GameProps } from '../types'
+import type { GameDifficulty, GameProps } from '../types'
 import { readSnakeRecord, saveSnakeRecord, subscribeRecord } from './record'
 import chocolate from './assets/pingui.jpg'
 import soap from './assets/soap.jpg'
@@ -22,9 +23,10 @@ function position(cell: number): CSSProperties {
 }
 
 export default function SnakeGame({ role, completed, onWin, onPostcard }: GameProps) {
-  const target = targets[role]
+  const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
+  const target = targets[difficulty]
   const record = useSyncExternalStore(subscribeRecord, readSnakeRecord)
-  const best = record || (completed ? targets.user : 0)
+  const best = record || (completed ? targets.normal : 0)
   const [game, setGame] = useState(initialGame)
   const [pickup, setPickup] = useState<{ cell: number; points: number; length: number } | null>(null)
   const [milestone, setMilestone] = useState('')
@@ -222,6 +224,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
           {game.status === 'ready' && <p>{completed ? 'Попробуй побить свой рекорд.' : `Собери ${target} очков, чтобы открыть открытку.`}</p>}
           {game.status === 'lost' && <p>Змейка врезалась в хвост.</p>}
           {(game.status === 'lost' || game.status === 'full') && <p>Твой счёт — {game.score}</p>}
+          {game.status === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
           <PrimaryButton ref={actionButton} type="button" onClick={startOrResume}>
             {game.status === 'paused' ? 'Продолжить' : game.status === 'ready' ? 'Начать игру' : 'Сыграть ещё'}
           </PrimaryButton>

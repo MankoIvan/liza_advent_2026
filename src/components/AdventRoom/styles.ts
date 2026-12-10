@@ -68,11 +68,22 @@ export const WindowButton = styled.button`
   font: 400 25px/1 Georgia, serif;
   font-variant-numeric: lining-nums;
 
-  &[data-state='available'] { background: #100e0ca8; border-color: #e9c783; }
+  &[data-state='available'] { background: var(--day-available); border-color: #e9c783; }
 
   &[data-state='done'] {
-    background: #324333;
-    box-shadow: inset 0 0 0 3px #324333, inset 0 0 0 4px #ddbe7d91, 0 4px 10px #100b06af;
+    background: var(--day-done);
+    box-shadow: inset 0 0 0 3px var(--day-done), inset 0 0 0 4px #ddbe7d91, 0 4px 10px #100b06af;
+  }
+
+  &:enabled > svg {
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    translate: -50% 0;
+    padding: 3px;
+    border: 1px solid #d0a865;
+    border-radius: 50%;
+    background: inherit;
   }
 
   &:enabled:hover {
@@ -85,7 +96,7 @@ export const WindowButton = styled.button`
     gap: 2px;
     padding: 0;
     border-color: #8e90857a;
-    background: #343631ed;
+    background: var(--day-locked);
     color: #c5c5b9;
     box-shadow: inset 0 0 0 3px #2b2d28, 0 4px 10px #100b068a;
     cursor: default;
@@ -110,7 +121,7 @@ export const WindowButton = styled.button`
     align-content: center;
     gap: 3px;
     border-radius: 48% 48% 4px 4px / 28% 28% 4px 4px;
-    background: #782f29;
+    background: var(--day-today);
     border-color: #f2cd82;
     color: #fff0cb;
     box-shadow: inset 0 0 0 4px #62221f, inset 0 0 0 5px #d8ad6b, 0 6px 19px #0009;

@@ -71,6 +71,21 @@ test('администратор собирает пятнашки за один
   expect(await page.evaluate(() => localStorage.getItem('advent-record-fifteen'))).toBeNull()
 })
 
+test('в пятнашках администратор может выбрать полное перемешивание до старта', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => 0 })
+  await page.goto('?password=test-admin#game-4')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  const mode = page.getByRole('checkbox', { name: 'Легкий режим' })
+  const tile = page.locator('[data-number="1"]')
+  await expect(mode).toBeChecked()
+  await expect(tile).toHaveAttribute('aria-label', 'Фишка 1, ряд 1, столбец 1')
+  await mode.uncheck()
+  await expect(tile).toHaveAttribute('aria-label', 'Фишка 1, ряд 2, столбец 2')
+  await page.getByRole('button', { name: 'Начать игру' }).click()
+  await expect(mode).toHaveCount(0)
+  await expect(tile).toHaveAttribute('aria-label', 'Фишка 1, ряд 2, столбец 2')
+})
+
 test('цельная картинка открывается до появления кнопок результата', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('?password=test-admin#game-4')

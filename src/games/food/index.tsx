@@ -1,8 +1,9 @@
 import { GameHeader } from '../../components/GameHeader'
+import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../memory/styles'
-import type { GameProps } from '../types'
+import type { GameDifficulty, GameProps } from '../types'
 import { playSound, startMusic } from '../audio'
 import { games } from '../registry'
 import { advance, dishes, isBadDish, newRound, targets } from './game'
@@ -22,8 +23,10 @@ function readBest() {
 }
 
 export default function FoodGame({ role, completed, onWin, onPostcard }: GameProps) {
-  const target = targets[role]
-  const [round, setRound] = useState(newRound)
+  const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
+  const target = targets[difficulty]
+  const maxLives = difficulty === 'easy' ? 1 : 3
+  const [round, setRound] = useState(() => newRound(maxLives))
   const [phase, setPhase] = useState<Phase>('ready')
   const [best, setBest] = useState(readBest)
   const attempt = useRef({ initialBest: best, replay: completed })
@@ -109,7 +112,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       void audio.current.resume().catch(() => {})
     } catch { /* Audio is optional. */ }
     if (phase !== 'paused') {
-      live.current = newRound()
+      live.current = newRound(maxLives)
       setRound(live.current)
       attempt.current = { replay: completed, initialBest: readBest() }
     }
@@ -118,10 +121,11 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
   }
   const walking = playing && round.walking > 0 && !round.sad
   const pose = round.sad ? 'sad' : walking ? (Math.floor(round.time / 145) % 2 ? 'step-one' : 'step-two') : 'idle'
+  const lives = phase === 'ready' ? maxLives : round.lives
 
   return <Game>
     <GameHeader title={games.food.title} score={<span data-completed={completed}>{completed ? `✓ ${round.score}` : `${round.score} / ${target}`}</span>} record={best || null}
-      extra={{ label: 'Жизни', value: <span aria-label={`Жизни: ${round.lives}`}>{'♥'.repeat(round.lives)}{'♡'.repeat(3 - round.lives)}</span> }}
+      extra={{ label: 'Жизни', value: <span aria-label={`Жизни: ${lives}`}>{'♥'.repeat(lives)}{'♡'.repeat(maxLives - lives)}</span> }}
       onPause={playing ? () => setPhase('paused') : undefined} />
     <S.Board aria-label="Игровое поле" onPointerDown={event => {
       if (!playing || !event.isPrimary || event.button !== 0) return
@@ -142,6 +146,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>Обед окончен!</h2><p>Твой счёт — {round.score}.</p></>}
+        {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
         <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'lost' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
         <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
       </Overlay>}

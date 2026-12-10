@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
 import { decemberDate } from '../../calendar/dates'
 import { days, dayNumbers } from '../../calendar/days'
+import { CalendarIcon } from '../CalendarIcon'
 import { DayCountdown } from '../DayCountdown'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
@@ -9,11 +10,12 @@ import * as S from './styles'
 type Props = {
   currentDay: number
   activeDay: number
+  showAllGameIcons: boolean
   wonDays: ReadonlySet<number>
   onOpenDay: (day: number) => void
 }
 
-export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props) {
+export function AdventRoom({ activeDay, currentDay, wonDays, showAllGameIcons, onOpenDay }: Props) {
   return (
     <S.Root>
       <S.Scene aria-label="Адвент-календарь в гостиной">
@@ -64,6 +66,7 @@ export function AdventRoom({ activeDay, currentDay, wonDays, onOpenDay }: Props)
                 aria-label={`${decemberDate(day)} декабря, ${completed ? 'игра пройдена' : isMain ? 'сегодня' : 'играть'}`}
                 onClick={() => onOpenDay(day)}
               >
+                {days[day].game !== 'unavailable' && (showAllGameIcons || completed) && <CalendarIcon name={days[day].game} />}
                 {day}
                 {isMain && (
                   <>
