@@ -69,6 +69,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./food')),
   },
+  fifteen: {
+    title: 'Пятнашки',
+    intro: 'Лиза, пока я вешал нашу фотографию, замок уехал в угол, а мы с тобой оказались в разных концах кадра. Соберёшь нас вместе?',
+    outro: 'Ура, Лиза, ты собрала картинку! И вот мы снова рядом, в смешных ушках, а за спиной светится замок.',
+    preview: {
+      src: new URL('./fifteen/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза за столом раздумывает, как собрать пятнашки в деревянной рамке',
+    },
+    postcard: {
+      src: new URL('./fifteen/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза улыбается, глядя на собранную картинку с нами у заснеженного замка',
+    },
+    icon: 'M3 3h18v12h-6v6H3zM9 3v18M15 3v12M3 9h18M3 15h12',
+    layout: 'compact',
+    Component: lazy(() => import('./fifteen')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

@@ -31,7 +31,7 @@ export const days = {
     postcard: { ...postcard, description: `${postcard.description} Посмотри под пледом на кресле.` },
   },
   3: { game: 'food', window: { desktop: [56, 52], mobile: [49, 54] }, postcard },
-  4: { game: 'unavailable', window: { desktop: [66, 22], mobile: [70, 21] }, postcard },
+  4: { game: 'fifteen', window: { desktop: [66, 22], mobile: [70, 21] }, postcard },
   5: { game: 'unavailable', window: { desktop: [9, 52], mobile: [17, 49] }, postcard },
   6: { game: 'unavailable', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
   7: { game: 'unavailable', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },

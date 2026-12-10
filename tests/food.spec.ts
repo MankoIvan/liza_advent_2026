@@ -85,3 +85,16 @@ test('повторная партия скрывает цель и ненадо�
   await page.clock.runFor(1900)
   await expect(page.getByText('Новый рекорд!')).toHaveCount(0)
 })
+
+test('администратору хватает одного любимого блюда для победы', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .5 })
+  await page.goto('?password=test-admin#game-3')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  await expect(page.getByLabel('Очки')).toHaveText('0 / 10')
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1500))
+  await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
+  await page.clock.runFor(2800)
+  await expect(page.getByLabel('Очки')).toHaveText('✓ 10')
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+})

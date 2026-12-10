@@ -5,7 +5,7 @@ import { Game, Overlay } from '../memory/styles'
 import type { GameProps } from '../types'
 import { playSound, startMusic } from '../audio'
 import { games } from '../registry'
-import { advance, dishes, isBadDish, newRound, target } from './game'
+import { advance, dishes, isBadDish, newRound, targets } from './game'
 import * as S from './styles'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'lost'
@@ -21,7 +21,8 @@ function readBest() {
   return sessionBest
 }
 
-export default function FoodGame({ completed, onWin, onPostcard }: GameProps) {
+export default function FoodGame({ role, completed, onWin, onPostcard }: GameProps) {
+  const target = targets[role]
   const [round, setRound] = useState(newRound)
   const [phase, setPhase] = useState<Phase>('ready')
   const [best, setBest] = useState(readBest)
@@ -44,7 +45,7 @@ export default function FoodGame({ completed, onWin, onPostcard }: GameProps) {
 
   useEffect(() => {
     if (round.score >= target && !completed) onWin()
-  }, [round.score, completed, onWin])
+  }, [round.score, completed, onWin, target])
 
   useEffect(() => {
     if (!playing) return
@@ -100,7 +101,7 @@ export default function FoodGame({ completed, onWin, onPostcard }: GameProps) {
       window.removeEventListener('blur', pause)
       document.removeEventListener('visibilitychange', visibility)
     }
-  }, [playing])
+  }, [playing, target])
 
   function play() {
     try {

@@ -157,12 +157,12 @@ test('открытка сохраняет плитку, выход в гости
 })
 
 test('день без игры показывает заглушку и сохраняет доступ админа к открытке', async ({ page }) => {
-  await enter(page, 'admin', '#game-4')
+  await enter(page, 'admin', '#game-5')
   await expect(page.getByRole('heading', { name: 'Игра пока недоступна' })).toBeVisible()
-  await page.evaluate(() => { location.hash = 'day-4' })
+  await page.evaluate(() => { location.hash = 'day-5' })
   await expect(page.getByRole('button', { name: 'Игра недоступна' })).toBeDisabled()
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
-  await expect(page).toHaveURL(/#postcard-4$/)
+  await expect(page).toHaveURL(/#postcard-5$/)
 })
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {

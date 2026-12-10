@@ -1,4 +1,4 @@
-export const target = 150
+export const targets = { user: 150, admin: 10 }
 export const dishes = [
   ['cutlets', 'Котлеты'], ['pasta', 'Паста'], ['burger', 'Бургер'],
   ['pie', 'Пирог'], ['pizza', 'Пицца'], ['salad', 'Салат'],
