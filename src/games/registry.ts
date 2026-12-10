@@ -85,6 +85,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./fifteen')),
   },
+  cities: {
+    title: 'Где я..?',
+    intro: 'Лиза, я забыл подписать рисунки из путешествия. Поможешь вспомнить, где я был? Одного места на обычной карте точно нет…',
+    outro: 'Лиза, ты узнала даже Деревню Скрытого Листа! С тобой я готов заблудиться где угодно. Куда поедем вдвоём?',
+    preview: {
+      src: new URL('./cities/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза с рюкзаком изучает карту посреди золотого поля',
+    },
+    postcard: {
+      src: new URL('./cities/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза показывает мне маршрут на карте с фотографиями и красными нитками',
+    },
+    icon: 'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM15 9a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    layout: 'compact',
+    Component: lazy(() => import('./cities')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',
