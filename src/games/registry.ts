@@ -101,6 +101,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./cities')),
   },
+  melody: {
+    title: 'Повтори мелодию',
+    intro: 'Лиза, я нашёл рождественские ноты! Сыграешь по памяти? Я пока отрепетирую танец у ёлки.',
+    outro: 'Браво, Лиза! Ты за роялем, я на танцполе, и у нас с тобой настоящий рождественский концерт!',
+    preview: {
+      src: new URL('./melody/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза с карандашом в руке разучивает ноты за роялем у ёлки',
+    },
+    postcard: {
+      src: new URL('./melody/assets/dance-1.jpg', import.meta.url).href,
+      alt: 'Лиза играет на рояле, а я танцую у ёлки, меняя позы в такт музыке',
+    },
+    icon: 'M8 17V6l12-3v12M8 9l12-3M8 17a3 2 0 1 1-6 0 3 2 0 1 1 6 0ZM20 15a3 2 0 1 1-6 0 3 2 0 1 1 6 0Z',
+    layout: 'compact',
+    Component: lazy(() => import('./melody')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

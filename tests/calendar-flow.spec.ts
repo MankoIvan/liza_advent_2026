@@ -43,10 +43,10 @@ test('каталог открывает нужную игру, админ смо
 test('администратор видит иконки игр до победы в обоих видах календаря', async ({ page }) => {
   await enter(page, 'admin', '')
   const room = page.getByRole('region', { name: 'Адвент-календарь в гостиной' })
-  await expect(room.getByRole('button', { name: /22 декабря/ }).locator('svg')).toHaveCount(0)
+  await expect(room.getByRole('button', { name: /23 декабря/ }).locator('svg')).toHaveCount(0)
   await expect(room.getByRole('button', { name: /17 декабря/ }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
   await page.getByRole('button', { name: 'Список дней' }).click()
-  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 6', exact: true })
+  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 7', exact: true })
   await expect(unavailable).toBeDisabled()
   await expect(unavailable.locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
   const play = page.getByRole('button', { name: 'Играть, день 1', exact: true })
@@ -68,7 +68,7 @@ test('Лиза видит иконки пройденных игр в списк
   await expect(page.getByText(/^(Не )?пройден$/i)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Играть ещё в «Змейка», день 1', exact: true }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
-  await expect(page.getByRole('button', { name: 'Игра пока недоступна, день 6', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+  await expect(page.getByRole('button', { name: 'Игра пока недоступна, день 7', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
   await page.getByRole('button', { name: 'В гостиную' }).click()
   const day = page.getByRole('button', { name: '17 декабря, игра пройдена' })
   await expect(day.locator('svg path')).toHaveAttribute('d', games.snake.icon)
@@ -213,12 +213,12 @@ test('открытка сохраняет плитку, выход в гости
 })
 
 test('день без игры показывает заглушку и сохраняет доступ админа к открытке', async ({ page }) => {
-  await enter(page, 'admin', '#game-6')
+  await enter(page, 'admin', '#game-7')
   await expect(page.getByRole('heading', { name: 'Игра пока недоступна' })).toBeVisible()
-  await page.evaluate(() => { location.hash = 'day-6' })
+  await page.evaluate(() => { location.hash = 'day-7' })
   await expect(page.getByRole('button', { name: 'Игра недоступна' })).toBeDisabled()
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
-  await expect(page).toHaveURL(/#postcard-6$/)
+  await expect(page).toHaveURL(/#postcard-7$/)
 })
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {

@@ -4,7 +4,7 @@ export const calendarTitle = 'Декабрь для Лизы'
 export const calendarYear = 2026
 export const firstDate = 17
 
-export const defaultPreviewDay = 5
+export const defaultPreviewDay = 6
 export function decemberDate(day: number) {
   return firstDate + day - 1
 }

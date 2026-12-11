@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PostcardContent } from '../../calendar/days'
 import { games, type GameId } from '../../games/registry'
+import PostcardMusic from '../../games/melody/PostcardMusic'
 import * as S from './styles'
 
 export function Postcard({ description, game }: PostcardContent & { game: GameId }) {
@@ -14,12 +15,12 @@ export function Postcard({ description, game }: PostcardContent & { game: GameId
 
   return (
     <S.Card tabIndex={-1} data-initial-focus>
-      <img
+      {game === 'melody' ? <PostcardMusic /> : <img
         src={illustration.src}
         alt={illustration.alt}
         width={1040}
         height={693}
-      />
+      />}
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
         <p>{outro}</p>
