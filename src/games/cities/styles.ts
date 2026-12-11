@@ -14,7 +14,7 @@ export const Board = styled.div`
     &&[data-won='true'] > section { animation-delay: 1650ms; }
   }
 
-  img {
+  > img {
     display: block;
     width: 100%;
     aspect-ratio: 4 / 3;

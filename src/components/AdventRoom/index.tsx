@@ -1,21 +1,19 @@
+import type { DayState } from '../../calendar/dayState'
 import type { CSSProperties } from 'react'
 import room from '../../assets/room.jpg'
 import { decemberDate } from '../../calendar/dates'
-import { days, dayNumbers } from '../../calendar/days'
+import { days, dayNumbers, type DayNumber } from '../../calendar/days'
 import { CalendarIcon } from '../CalendarIcon'
 import { DayCountdown } from '../DayCountdown'
 import { DaySparks } from '../DaySparks'
 import * as S from './styles'
 
 type Props = {
-  currentDay: number
-  activeDay: number
-  showAllGameIcons: boolean
-  wonDays: ReadonlySet<number>
+  stateForDay: (day: DayNumber) => DayState
   onOpenDay: (day: number) => void
 }
 
-export function AdventRoom({ activeDay, currentDay, wonDays, showAllGameIcons, onOpenDay }: Props) {
+export function AdventRoom({ stateForDay, onOpenDay }: Props) {
   return (
     <S.Root>
       <S.Scene aria-label="Адвент-календарь в гостиной">
@@ -35,7 +33,8 @@ export function AdventRoom({ activeDay, currentDay, wonDays, showAllGameIcons, o
               '--my': `${mobileY}%`,
             } as CSSProperties
 
-            if (day > activeDay) {
+            const { locked, won, highlight, countdown, icon } = stateForDay(day)
+            if (locked) {
               return (
                 <S.WindowButton
                   key={day}
@@ -49,26 +48,23 @@ export function AdventRoom({ activeDay, currentDay, wonDays, showAllGameIcons, o
                     <rect x="3.5" y="7" width="9" height="7" rx="1.2" />
                   </S.Lock>
                   {day}
-                  {day === activeDay + 1 && <DayCountdown day={day} />}
+                  {countdown && <DayCountdown day={day} />}
                 </S.WindowButton>
               )
             }
-
-            const completed = wonDays.has(day)
-            const isMain = day === currentDay && !completed
 
             return (
               <S.WindowButton
                 key={day}
                 type="button"
                 style={style}
-                data-state={isMain ? 'today' : completed ? 'done' : 'available'}
-                aria-label={`${decemberDate(day)} декабря, ${completed ? 'игра пройдена' : isMain ? 'сегодня' : 'играть'}`}
+                data-state={highlight ? 'today' : won ? 'done' : 'available'}
+                aria-label={`${decemberDate(day)} декабря, ${won ? 'игра пройдена' : highlight ? 'сегодня' : 'играть'}`}
                 onClick={() => onOpenDay(day)}
               >
-                {days[day].game !== 'unavailable' && (showAllGameIcons || completed) && <CalendarIcon name={days[day].game} />}
+                {icon && <CalendarIcon name={icon} />}
                 {day}
-                {isMain && (
+                {highlight && (
                   <>
                     <small>{decemberDate(day)} дек.</small>
                     <DaySparks />

@@ -1,7 +1,9 @@
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
 import { useEffect, useRef, useState } from 'react'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
-import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../boardStyles'
 import { games } from '../registry'
 import type { GameProps, GameDifficulty } from '../types'
@@ -12,23 +14,13 @@ import { Board, Notice, Wheel } from './styles'
 type Stage = 'lead' | 'note' | 'gap' | 'input'
 type Screen = 'ready' | 'playing' | 'paused' | 'finished'
 const colors = ['Красный', 'Зелёный', 'Жёлтый', 'Синий']
-const recordKey = (difficulty: GameDifficulty) => 'advent-record-melody' + (difficulty === 'easy' ? '-admin' : '')
-
-function readBest(difficulty: GameDifficulty) {
-  try {
-    const n = Number(localStorage.getItem(recordKey(difficulty)))
-    if (Number.isInteger(n) && n > 0 && n <= 38) return Math.min(n, song.pitches.length)
-  } catch { /* Storage is optional. */ }
-  return 0
-}
-
 export default function Melody({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
   const [screen, setScreen] = useState<Screen>('ready')
   const [stage, setStage] = useState<Stage>('lead')
   const [round, setRound] = useState(1)
   const [index, setIndex] = useState(0)
-  const [best, setBest] = useState(() => readBest(difficulty))
+  const [best, setBest] = useState(() => records.melody.read(difficulty) ?? 0)
   const [previous, setPrevious] = useState(best)
   const [showNotice, setShowNotice] = useState(false)
   const [score, setScore] = useState(0)
@@ -47,21 +39,11 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
 
   useEffect(() => () => { void audio.current?.close() }, [])
 
-  useEffect(() => {
-    if (!playing) return
-    function pause() {
-      void audio.current?.suspend()
-      setScreen('paused')
-    }
-    function key(event: KeyboardEvent) { if (event.key === 'Escape') pause() }
-    function visibility() { if (document.hidden) pause() }
-    window.addEventListener('keydown', key)
-    document.addEventListener('visibilitychange', visibility)
-    return () => {
-      window.removeEventListener('keydown', key)
-      document.removeEventListener('visibilitychange', visibility)
-    }
-  }, [playing])
+  function pause() {
+    void audio.current?.suspend()
+    setScreen('paused')
+  }
+  useGamePause(playing, pause)
 
   useEffect(() => {
     if (!playing || stage === 'input') return
@@ -116,10 +98,7 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
       return
     }
     setScore(round)
-    if (round > best) {
-      setBest(round)
-      try { localStorage.setItem(recordKey(difficulty), String(Math.max(round, readBest(difficulty)))) } catch { /* Keep the in-game record. */ }
-    }
+    if (round > best) setBest(records.melody.save(round, difficulty).best)
     if (round === target && !completed) {
       setShowNotice(true)
       onWin()
@@ -135,7 +114,7 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
   return <Game>
     <GameHeader title={games.melody.title} scoreLabel="Раунд" score={round} record={best || null}
       extra={{ label: 'Собрано нот', value: score }}
-      onPause={playing ? () => { void audio.current?.suspend(); setScreen('paused') } : undefined} />
+      onPause={playing ? pause : undefined} />
     <Board>
       <Wheel role="group" aria-label="Музыкальные секторы">
         {colors.map((color, i) => <button key={color} aria-label={color}
@@ -146,14 +125,13 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
       {playing && showNotice && <Notice role="status">Открытка твоя!</Notice>}
       {!playing && <Overlay>
         {screen === 'ready' && <EasyModeToggle role={role} difficulty={difficulty}
-          onChange={next => { setDifficulty(next); setBest(readBest(next)) }} />}
+          onChange={next => { setDifficulty(next); setBest(records.melody.read(next) ?? 0) }} />}
         {screen === 'paused' && <h2>Пауза</h2>}
         {screen === 'finished' && <>
           <h2>{score === song.pitches.length ? 'Браво!' : score > previous ? 'Новый рекорд!' : 'Попробуй ещё!'}</h2>
           <p>{song.title} · Собрано нот — {score} из {song.pitches.length}</p>
         </>}
-        <BackButton onClick={play}>{screen === 'ready' ? 'Начать игру' : screen === 'paused' ? 'Продолжить' : 'Сыграть ещё'}</BackButton>
-        <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
+        <GameOverlayActions phase={screen} onPlay={play} onPostcard={onPostcard} />
       </Overlay>}
     </Board>
     <p>Послушай и повтори цвета по порядку. В каждом раунде прибавляется одна нота.

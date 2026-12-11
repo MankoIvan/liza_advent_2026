@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
+import { useState } from 'react'
 import { GameHeader } from '../../components/GameHeader'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
-import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../boardStyles'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
@@ -11,24 +13,13 @@ import { Answers, Board, Flight } from './styles'
 const route = 'M22 170C78 175 162 95 119 79S98 169 180 124S227 48 284 42'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'finished'
-const recordKeys = { normal: 'advent-record-cities', easy: 'advent-record-cities-admin' }
-
-function readBest(key: string, limit: number) {
-  try {
-    const saved = localStorage.getItem(key)
-    if (saved !== null && /^\d+$/.test(saved) && Number(saved) <= limit) return Number(saved)
-  } catch { /* Storage is optional. */ }
-  return null
-}
-
 export default function Cities({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
-  const recordKey = recordKeys[difficulty]
   const [cards, setCards] = useState(() => deal(difficulty === 'easy'))
   const [index, setIndex] = useState(0)
   const [score, setScore] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
-  const [best, setBest] = useState(() => readBest(recordKey, cards.length))
+  const [best, setBest] = useState(() => records.cities.read(difficulty))
   const [message, setMessage] = useState('')
   const card = cards[index]
   const won = phase === 'finished' && score === cards.length
@@ -38,20 +29,11 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
     const nextCards = deal(next === 'easy')
     setDifficulty(next)
     setCards(nextCards)
-    setBest(readBest(recordKeys[next], nextCards.length))
+    setBest(records.cities.read(next))
   }
 
-  useEffect(() => {
-    if (!playing) return
-    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') setPhase('paused') }
-    function onVisibility() { if (document.hidden) setPhase('paused') }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [playing])
+  function pause() { setPhase('paused') }
+  useGamePause(playing, pause)
 
   function play() {
     if (phase === 'finished') {
@@ -71,12 +53,9 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
       return
     }
 
-    const previous = readBest(recordKey, cards.length) ?? best
-    const improved = previous !== null && total > previous
-    if (previous === null || improved) {
-      setBest(total)
-      try { localStorage.setItem(recordKey, String(total)) } catch { /* Keep the in-game record. */ }
-    }
+    const result = records.cities.save(total, difficulty)
+    setBest(result.best)
+    const improved = result.previous !== null && result.isRecord
     const won = total === cards.length
     setMessage(won && !completed ? 'Открытка твоя!' : improved ? 'Новый рекорд!' : won ? 'Всё верно!' : 'Попробуй ещё!')
     setPhase('finished')
@@ -85,7 +64,7 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
 
   return <Game>
     <GameHeader title={games.cities.title} scoreLabel="Вопрос" score={`${index + 1} из ${cards.length}`}
-      record={best} onPause={playing ? () => setPhase('paused') : undefined} />
+      record={best} onPause={playing ? pause : undefined} />
     <Board data-won={won}>
       <img key={card.src} src={card.src} alt={card.alt} />
       <Answers role="group" aria-label="Варианты ответа">
@@ -109,8 +88,7 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'finished' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-        <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
       </Overlay>}
     </Board>
     <p>{difficulty === 'easy' ? 'Угадай место по рисунку.' : 'Угадай все 10 мест по рисункам. Выбирай один из четырёх ответов. Результат узнаешь в конце.'}</p>

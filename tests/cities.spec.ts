@@ -73,3 +73,19 @@ test('Где я..? — администратор отвечает на один
   await expect(page.getByText('Верных ответов — 1 из 1')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-5'))).toBe('won')
 })
+
+test('рекорд без localStorage сохраняется при повторном входе в игру', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+    get() { throw new Error('Storage unavailable') },
+  }))
+  await page.goto('?password=test-admin#game-5')
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('К календарю').click()
+  await button('Начать игру').click()
+  await round(page, 1)
+  await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('1')
+  await button('В гостиную').click()
+  await page.evaluate(() => { location.hash = 'game-5' })
+  await expect(button('Начать игру')).toBeVisible()
+  await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('1')
+})

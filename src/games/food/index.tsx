@@ -1,8 +1,10 @@
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
 import { GameHeader } from '../../components/GameHeader'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useEffect, useRef, useState } from 'react'
-import { BackButton } from '../../components/GamePage/styles'
-import { Game, Overlay } from '../memory/styles'
+import { Game, Overlay } from '../boardStyles'
 import type { GameDifficulty, GameProps } from '../types'
 import { playSound, startMusic } from '../audio'
 import { games } from '../registry'
@@ -12,23 +14,13 @@ import * as S from './styles'
 type Phase = 'ready' | 'playing' | 'paused' | 'lost'
 const sprites = import.meta.glob<string>('./assets/*.png', { eager: true, import: 'default' })
 const sprite = (name: string) => sprites[`./assets/${name}.png`]
-let sessionBest = 0
-
-function readBest() {
-  try {
-    const stored = Number(localStorage.getItem('advent-record-food'))
-    if (Number.isSafeInteger(stored)) sessionBest = Math.max(sessionBest, stored)
-  } catch { /* Storage is optional. */ }
-  return sessionBest
-}
-
 export default function FoodGame({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
   const target = targets[difficulty]
   const maxLives = difficulty === 'easy' ? 1 : 3
   const [round, setRound] = useState(() => newRound(maxLives))
   const [phase, setPhase] = useState<Phase>('ready')
-  const [best, setBest] = useState(readBest)
+  const [best, setBest] = useState(() => records.food.read() ?? 0)
   const attempt = useRef({ initialBest: best, replay: completed })
   const live = useRef(round)
   const audio = useRef<AudioContext | null>(null)
@@ -67,11 +59,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       setRound(next)
       if (next.score > previous.score) playSound(audio.current, 'good')
       if (next.lives < previous.lives) playSound(audio.current, 'bad')
-      if (next.score > previous.score && next.score > readBest()) {
-        sessionBest = next.score
-        try { localStorage.setItem('advent-record-food', String(sessionBest)) } catch { /* Retain the session record. */ }
-        setBest(sessionBest)
-      }
+      if (next.score > previous.score) setBest(records.food.save(next.score).best)
       const { replay, initialBest } = attempt.current
       if (!replay && previous.score < target && next.score >= target) setNotice('Открытка твоя!')
       if (replay && previous.score <= initialBest && next.score > initialBest) setNotice('Новый рекорд!')
@@ -80,19 +68,16 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     }
     function key(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey) return
-      if (event.key === 'Escape' && event.type === 'keydown') setPhase('paused')
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
       event.preventDefault()
       if (event.type === 'keydown') pressed.add(event.key)
       else pressed.delete(event.key)
     }
     function pause() { setPhase('paused') }
-    function visibility() { if (document.hidden) pause() }
     frame = requestAnimationFrame(tick)
     window.addEventListener('keydown', key)
     window.addEventListener('keyup', key)
     window.addEventListener('blur', pause)
-    document.addEventListener('visibilitychange', visibility)
     return () => {
       stopMusic?.()
       cancelAnimationFrame(frame)
@@ -102,9 +87,10 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       window.removeEventListener('keydown', key)
       window.removeEventListener('keyup', key)
       window.removeEventListener('blur', pause)
-      document.removeEventListener('visibilitychange', visibility)
     }
   }, [playing, target])
+
+  useGamePause(playing, () => setPhase('paused'))
 
   function play() {
     try {
@@ -114,7 +100,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     if (phase !== 'paused') {
       live.current = newRound(maxLives)
       setRound(live.current)
-      attempt.current = { replay: completed, initialBest: readBest() }
+      attempt.current = { replay: completed, initialBest: records.food.read() ?? 0 }
     }
     setNotice('')
     setPhase('playing')
@@ -147,8 +133,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>Обед окончен!</h2><p>Твой счёт — {round.score}.</p></>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-        <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'lost' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-        <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
       </Overlay>}
     </S.Board>
     <p>Двигай меня пальцем или стрелками ← →. Лови мои любимые блюда (+10). {completed ? 'Попробуй побить свой рекорд.' : `Набери ${target} очков, чтобы открыть открытку.`} Пропускай блюда с красным сиянием.</p>

@@ -53,5 +53,5 @@ export function useNavigation(availableDay: number) {
     }
   }
 
-  return { hash, day, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom }
+  return { hash, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom }
 }

@@ -1,13 +1,14 @@
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
 import { GameHeader } from '../../components/GameHeader'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent } from 'react'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
-import { readSnakeRecord, saveSnakeRecord, subscribeRecord } from './record'
 import chocolate from './assets/pingui.jpg'
 import soap from './assets/soap.jpg'
-import { PrimaryButton } from '../../ui/PrimaryButton'
 import { initialGame, itemPoints, stepMs, size, soapLifetime, targets, updateGame } from './game'
 import type { Action, Direction, Game } from './game'
 import { pose } from './motion'
@@ -25,7 +26,7 @@ function position(cell: number): CSSProperties {
 export default function SnakeGame({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
   const target = targets[difficulty]
-  const record = useSyncExternalStore(subscribeRecord, readSnakeRecord)
+  const [record, setRecord] = useState(() => records.snake.read() ?? 0)
   const best = record || (completed ? targets.normal : 0)
   const [game, setGame] = useState(initialGame)
   const [pickup, setPickup] = useState<{ cell: number; points: number; length: number } | null>(null)
@@ -63,6 +64,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
     const points = next.score - before.score
     const bitter = points < 0
     setPickup({ cell: next.body[0], points, length: next.body.length })
+    if (next.score > before.score && next.score > attempt.current.best) setRecord(records.snake.save(next.score).best)
     const run = attempt.current
     if (!run.celebrated && (run.replay ? next.score > run.best : next.score >= target)) {
       run.celebrated = true
@@ -79,9 +81,8 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   }, [target])
 
   useEffect(() => {
-    if (game.score > best) saveSnakeRecord(game.score)
     if (!completed && game.score >= target) onWin()
-  }, [game.score, best, completed, onWin, target])
+  }, [game.score, completed, onWin, target])
 
   const paint = useCallback((state: Game, fraction: number) => {
     const { path: shape, headX, headY } = pose(state, fraction)
@@ -128,27 +129,17 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey) return
       const direction = keys[event.key]
-      if (!direction && event.key !== 'Escape') return
+      if (!direction) return
       event.preventDefault()
       if (event.repeat) return
-      apply(direction ? { type: 'turn', direction } : { type: 'pause' })
-    }
-    function onHidden() {
-      if (document.hidden) apply({ type: 'pause' })
-    }
-    function onNavigate() {
-      apply({ type: 'pause' })
+      apply({ type: 'turn', direction })
     }
     frame = requestAnimationFrame(animate)
-    window.addEventListener('popstate', onNavigate)
     window.addEventListener('keydown', onKey)
-    document.addEventListener('visibilitychange', onHidden)
     const stopMusic = audio.current && startMusic(audio.current, 'snake')
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('popstate', onNavigate)
       window.removeEventListener('keydown', onKey)
-      document.removeEventListener('visibilitychange', onHidden)
       stopMusic?.()
     }
   }, [playing, apply, paint])
@@ -158,6 +149,8 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
     if (playing) pauseButton.current?.focus({ preventScroll: true })
     else if (game.status !== 'ready') actionButton.current?.focus({ preventScroll: true })
   }, [game.status, playing])
+
+  useGamePause(playing, () => apply({ type: 'pause' }))
 
   function startOrResume() {
     try {
@@ -180,7 +173,6 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   }
 
   const face = <S.Face data-direction={game.direction} data-playing={playing} aria-label="Голова змейки" role="img"><span /><span /></S.Face>
-  const postcardButton = onPostcard && <S.Secondary type="button" onClick={onPostcard}>Открыть открытку</S.Secondary>
   const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: 'Игра окончена', full: 'Поле заполнено!', playing: '' }[game.status]
   return (
     <S.Game>
@@ -219,16 +211,13 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
           {pickup.points > 0 ? '+' : '−'}{Math.abs(pickup.points)}
         </S.Pickup>}
         {playing && milestone && <S.Milestone role="status" onAnimationEnd={() => setMilestone('')}>{milestone}</S.Milestone>}
-        {!playing && <S.Overlay data-status={game.status} aria-label={overlayTitle}>
+        {game.status !== 'playing' && <S.Overlay data-status={game.status} aria-label={overlayTitle}>
           <h2>{overlayTitle}</h2>
           {game.status === 'ready' && <p>{completed ? 'Попробуй побить свой рекорд.' : `Собери ${target} очков, чтобы открыть открытку.`}</p>}
           {game.status === 'lost' && <p>Змейка врезалась в хвост.</p>}
           {(game.status === 'lost' || game.status === 'full') && <p>Твой счёт — {game.score}</p>}
           {game.status === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-          <PrimaryButton ref={actionButton} type="button" onClick={startOrResume}>
-            {game.status === 'paused' ? 'Продолжить' : game.status === 'ready' ? 'Начать игру' : 'Сыграть ещё'}
-          </PrimaryButton>
-          {postcardButton}
+          <GameOverlayActions phase={game.status} onPlay={startOrResume} onPostcard={onPostcard} actionRef={actionButton} />
         </S.Overlay>}
       </S.Board>
       <S.Legend><span><img className="sweet" src={chocolate} alt="Шоколадка" /> +{itemPoints}</span><span><img className="soap" src={soap} alt="Мыло" /> −{itemPoints}</span></S.Legend>

@@ -68,11 +68,6 @@ export const Face = styled.div`
   @media (prefers-reduced-motion: reduce) { &[data-playing] span:last-child { animation: none; } }
 `
 
-export const Secondary = styled.button`
-  justify-self: center; padding: 8px 12px; min-height: 44px;
-  background: transparent; border: 1px solid #aa915e; color: var(--gold); border-radius: 4px;
-`
-
 export const Legend = styled.div`
   display: flex; justify-content: center; gap: 24px; color: var(--paper);
   span { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }

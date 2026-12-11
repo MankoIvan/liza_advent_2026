@@ -1,10 +1,12 @@
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
 import { GameHeader } from '../../components/GameHeader'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
-import { BackButton } from '../../components/GamePage/styles'
-import { formatMemoryTime, readMemoryRecord, saveMemoryRecord } from './record'
+import { formatMemoryTime } from './time'
 import * as S from './styles'
 
 const tiles = [
@@ -44,7 +46,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
   const [attempt, setAttempt] = useState(() => newAttempt(pairCount))
   const [phase, setPhase] = useState<Phase>('ready')
   const [elapsed, setElapsed] = useState(0)
-  const [best, setBest] = useState(() => readMemoryRecord(difficulty))
+  const [best, setBest] = useState(() => records.memory.read(difficulty))
   const [message, setMessage] = useState('')
   const start = useRef(0)
   const { deck, selected, matched, hideAt } = attempt
@@ -52,7 +54,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
   function changeDifficulty(next: GameDifficulty) {
     setDifficulty(next)
     setAttempt(newAttempt(pairCounts[next]))
-    setBest(readMemoryRecord(next))
+    setBest(records.memory.read(next))
   }
 
   function pause() {
@@ -63,15 +65,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
   useEffect(() => {
     if (phase !== 'playing') return
     const clock = window.setInterval(() => setElapsed(performance.now() - start.current), 100)
-    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') pause() }
-    function onVisibility() { if (document.hidden) pause() }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.clearInterval(clock)
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
+    return () => window.clearInterval(clock)
   }, [phase])
 
   useEffect(() => {
@@ -81,6 +75,8 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
     }, hideAt - (performance.now() - start.current))
     return () => window.clearTimeout(timer)
   }, [phase, hideAt])
+
+  useGamePause(phase === 'playing', pause)
 
   function play() {
     if (phase === 'won') setAttempt(newAttempt(pairCount))
@@ -101,7 +97,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
     const next = [...matched, first, index]
     setAttempt({ ...attempt, selected: [], matched: next })
     if (next.length === deck.length) {
-      const result = saveMemoryRecord(difficulty, Math.floor(time / 100))
+      const result = records.memory.save(Math.floor(time / 100), difficulty)
       setBest(result.best)
       setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Все пары найдены!')
       setElapsed(time)
@@ -134,8 +130,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
             {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatMemoryTime(Math.floor(elapsed / 100))}</p></>}
             {phase === 'paused' && <h2>Пауза</h2>}
             {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-            <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'won' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-            <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
+            <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
           </S.Overlay>
         )}
       </S.Board>

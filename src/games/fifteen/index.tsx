@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
+import { useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { GameHeader } from '../../components/GameHeader'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
-import { BackButton } from '../../components/GamePage/styles'
 import { Game, Overlay } from '../boardStyles'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
@@ -11,34 +13,16 @@ import picture from './assets/board.jpg'
 import { Board, FinishedPicture, Tile } from './styles'
 
 type Phase = 'ready' | 'playing' | 'paused' | 'won'
-const recordKeys = { normal: 'advent-record-fifteen', easy: 'advent-record-fifteen-admin' }
-const sessionBest = new Map<string, number>()
-
-function readBest(recordKey: string) {
-  const best = sessionBest.get(recordKey) ?? null
-  try {
-    const saved = Number(localStorage.getItem(recordKey))
-    if (Number.isSafeInteger(saved) && saved > 0) return Math.min(saved, best ?? Infinity)
-  } catch { /* Storage is optional. */ }
-  return best
-}
-
-function saveBest(recordKey: string, total: number) {
-  sessionBest.set(recordKey, total)
-  try { localStorage.setItem(recordKey, String(total)) } catch { /* Keep the session record. */ }
-}
-
 function newBoard(difficulty: GameDifficulty) {
   return difficulty === 'easy' ? slide(solved, 14) : shuffle()
 }
 
 export default function Fifteen({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
-  const recordKey = recordKeys[difficulty]
   const [positions, setPositions] = useState(() => newBoard(difficulty))
   const [phase, setPhase] = useState<Phase>('ready')
   const [moves, setMoves] = useState(0)
-  const [best, setBest] = useState(() => readBest(recordKey))
+  const [best, setBest] = useState(() => records.fifteen.read(difficulty))
   const [message, setMessage] = useState('')
   const gesture = useRef<{ id: number; x: number; y: number } | null>(null)
   const swiped = useRef(false)
@@ -46,7 +30,7 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
   function changeDifficulty(next: GameDifficulty) {
     setDifficulty(next)
     setPositions(newBoard(next))
-    setBest(readBest(recordKeys[next]))
+    setBest(records.fifteen.read(next))
   }
 
   function pause() {
@@ -54,17 +38,7 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
     setPhase('paused')
   }
 
-  useEffect(() => {
-    if (phase !== 'playing') return
-    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') pause() }
-    function onVisibility() { if (document.hidden) pause() }
-    window.addEventListener('keydown', onKey)
-    document.addEventListener('visibilitychange', onVisibility)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [phase])
+  useGamePause(phase === 'playing', pause)
 
   function play() {
     if (phase === 'won') {
@@ -83,11 +57,9 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
     setMoves(total)
     if (!next.every((cell, index) => cell === index)) return
 
-    const previous = readBest(recordKey)
-    const improved = previous === null || total < previous
-    if (improved) saveBest(recordKey, total)
-    setBest(improved ? total : previous)
-    setMessage(!completed ? 'Открытка твоя!' : improved ? 'Новый рекорд!' : 'Картинка собрана!')
+    const result = records.fifteen.save(total, difficulty)
+    setBest(result.best)
+    setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Картинка собрана!')
     setPhase('won')
     onWin()
   }
@@ -134,8 +106,7 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
         {phase === 'won' && <><h2>{message}</h2><p>Ходов — {moves}</p></>}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <BackButton onClick={play}>{phase === 'paused' ? 'Продолжить' : phase === 'won' ? 'Сыграть ещё' : 'Начать игру'}</BackButton>
-        <BackButton disabled={!onPostcard} onClick={onPostcard}>Открыть открытку</BackButton>
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
       </Overlay>}
     </Board>
     <p>Собери картинку по номерам от 1 до 15 слева направо, ряд за рядом. Смахни соседнюю фишку в пустую клетку или коснись её.</p>

@@ -16,6 +16,9 @@ import { useCalendarDays } from '../calendar/useCalendarDays'
 import { useProgress } from '../calendar/useProgress'
 import { useNavigation } from '../calendar/navigation'
 
+import { getDayState } from '../calendar/dayState'
+import type { DayNumber } from '../calendar/days'
+
 export default function App({ role, onOpenWelcome, onSignOut }: {
   role: AccessRole
   onOpenWelcome: () => void
@@ -23,12 +26,12 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
 }) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
-  const { day, selectedDay, screen, listView, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
+  const { day, selected, selectedDay, screen, listView, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
   const completed = wonDays.has(day)
-  function canOpenPostcard(day: number) {
-    return day <= availableDay && (role === 'admin' || wonDays.has(day))
+  function stateForDay(number: DayNumber) {
+    return getDayState(number, availableDay, currentDay, wonDays, role)
   }
-  const postcardAvailable = canOpenPostcard(day)
+  const postcardAvailable = selected && stateForDay(selected).postcardAvailable
   const showingPostcard = screen === 'postcard' && postcardAvailable
 
   const returnToGame = showingPostcard && window.history.state?.returnToGame === true
@@ -62,10 +65,10 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
         i
       </InfoButton>
       {listView ? (
-        <DayList canOpenPostcard={canOpenPostcard} availableDay={availableDay} currentDay={currentDay} wonDays={wonDays} showAllGameIcons={role === 'admin'}
+        <DayList stateForDay={stateForDay}
           onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} onSignOut={onSignOut} />
       ) : (
-        <AdventRoom activeDay={availableDay} currentDay={currentDay} wonDays={wonDays} showAllGameIcons={role === 'admin'} onOpenDay={day => navigate('day', day)} />
+        <AdventRoom stateForDay={stateForDay} onOpenDay={day => navigate('day', day)} />
       )}
       {selectedDay && (
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
