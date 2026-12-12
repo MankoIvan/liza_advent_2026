@@ -1,5 +1,5 @@
 import styled, { keyframes } from 'styled-components'
-import face from './assets/face.jpg'
+import face from './assets/face.png'
 import { size } from './game'
 
 export const Game = styled.section`
@@ -8,8 +8,6 @@ export const Game = styled.section`
   display: grid;
   gap: 8px;
   p { color: #e4d5b0; font-size: .92rem; text-wrap: pretty; }
-  .sweet { clip-path: polygon(38% 1%, 99% 1%, 94% 14%, 93% 85%, 99% 94%, 99% 99%, 38% 99%, 38% 94%, 45% 85%, 22% 92%, 10% 88%, 1% 51%, 18% 27%, 24% 19%, 39% 13%, 44% 15%, 38% 5%); }
-  .soap { clip-path: polygon(1% 21%, 85% 12%, 98% 22%, 99% 74%, 8% 88%, 4% 75%); }
 `
 
 export const Board = styled.div`
@@ -57,13 +55,16 @@ const chew = keyframes`
   50% { transform: translateY(9%) rotate(4deg); }
 `
 export const Face = styled.div`
-  position: relative; width: 106%; height: 106%; z-index: 1;
+  position: relative; width: 112%; height: 112%; z-index: 1;
   &[data-direction="left"] { transform: scaleX(-1); }
   &[data-direction="up"] { transform: rotate(-75deg); }
   &[data-direction="down"] { transform: rotate(75deg); }
   span { position: absolute; inset: 0; background: url(${face}) center / 100% 100%; }
-  span:first-child { clip-path: polygon(3% 77%,8% 46%,15% 26%,28% 11%,47% 4%,64% 5%,76% 12%,88% 28%,97% 34%,98% 48%,92% 55%,91% 64%,87% 70%,69% 74%,51% 75%,37% 81%,16% 84%); }
-  span:last-child { clip-path: polygon(3% 77%,16% 84%,37% 81%,51% 75%,69% 74%,87% 70%,91% 64%,94% 76%,90% 87%,79% 94%,59% 96%,37% 94%,14% 96%); transform-origin: 26% 76%; }
+  span:first-child { clip-path: polygon(0 0, 100% 0, 100% 50%, 66% 58%, 0 58%); }
+  span:last-child {
+    clip-path: polygon(0 57%, 66% 57%, 100% 49%, 100% 100%, 0 100%);
+    transform-origin: 26% 57%;
+  }
   &[data-playing="true"] span:last-child { animation: ${chew} 420ms ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) { &[data-playing] span:last-child { animation: none; } }
 `

@@ -7,8 +7,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { CSSProperties, PointerEvent } from 'react'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
-import chocolate from './assets/pingui.jpg'
-import soap from './assets/soap.jpg'
+import chocolate from './assets/pingui.png'
+import soap from './assets/soap.png'
 import { initialGame, itemPoints, stepMs, size, soapLifetime, targets, updateGame } from './game'
 import type { Action, Direction, Game } from './game'
 import { pose } from './motion'
@@ -189,7 +189,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
       }} onLostPointerCapture={event => {
         if (swipe.current?.id === event.pointerId) swipe.current = null
       }}>
-        {game.chocolate >= 0 && <S.Cell style={position(game.chocolate)}><img className="sweet" src={chocolate} alt="Kinder Pingui" /></S.Cell>}
+        {game.chocolate >= 0 && <S.Cell style={position(game.chocolate)}><img src={chocolate} alt="Kinder Pingui" /></S.Cell>}
         {game.soap >= 0 && <S.Cell style={position(game.soap)}>
           <img className="soap" src={soap} alt="Мыло" />
           {(playing || game.status === 'paused') && (
@@ -220,7 +220,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
           <GameOverlayActions phase={game.status} onPlay={startOrResume} onPostcard={onPostcard} actionRef={actionButton} />
         </S.Overlay>}
       </S.Board>
-      <S.Legend><span><img className="sweet" src={chocolate} alt="Шоколадка" /> +{itemPoints}</span><span><img className="soap" src={soap} alt="Мыло" /> −{itemPoints}</span></S.Legend>
+      <S.Legend><span><img src={chocolate} alt="Шоколадка" /> +{itemPoints}</span><span><img className="soap" src={soap} alt="Мыло" /> −{itemPoints}</span></S.Legend>
       <p>Поворачивай свайпом или стрелками. Через край можно пройти на другую сторону.</p>
     </S.Game>
   )
