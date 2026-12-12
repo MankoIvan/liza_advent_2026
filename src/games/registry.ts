@@ -117,6 +117,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./melody')),
   },
+  tree: {
+    title: 'Наряди ёлку',
+    intro: 'Лиза, я достал коробку с игрушками. Смотри, тут даже пряничный человечек! Куда его повесим?',
+    outro: 'Лиза, какая у тебя получилась ёлка! Давай заварим какао и посидим рядом с ней, пока за окном идёт снег.',
+    preview: {
+      src: new URL('./tree/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза рисует ёлку зелёным мелком за письменным столом',
+    },
+    postcard: {
+      src: new URL('./tree/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза с улыбкой показывает рисунок нарядной ёлки с золотой звездой',
+    },
+    icon: 'M12 2 6 9h3l-5 6h4l-6 5h20l-6-5h4l-5-6h3ZM12 20v3',
+    layout: 'compact',
+    Component: lazy(() => import('./tree')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',
