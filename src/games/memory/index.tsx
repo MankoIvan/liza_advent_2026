@@ -6,7 +6,7 @@ import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { useEffect, useRef, useState } from 'react'
 import { games } from '../registry'
 import type { GameDifficulty, GameProps } from '../types'
-import { formatMemoryTime } from './time'
+import { formatGameTime } from '../time'
 import * as S from './styles'
 
 const tiles = [
@@ -109,8 +109,8 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
   return (
     <S.Game>
       <GameHeader title={games.memory.title} scoreLabel="Пары" score={`${matched.length / 2} / ${pairCount}`}
-        record={best === null ? null : formatMemoryTime(best, 'tenths')}
-        extra={{ label: 'Время', value: formatMemoryTime(Math.floor(elapsed / 100)) }}
+        record={best === null ? null : formatGameTime(best, 'tenths')}
+        extra={{ label: 'Время', value: formatGameTime(Math.floor(elapsed / 100)) }}
         onPause={phase === 'playing' ? pause : undefined} />
       <S.Board $columns={columns} data-won={phase === 'won'}>
         {deck.map(({ src, name }, index) => {
@@ -127,7 +127,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
         })}
         {phase !== 'playing' && (
           <S.Overlay>
-            {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatMemoryTime(Math.floor(elapsed / 100))}</p></>}
+            {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatGameTime(Math.floor(elapsed / 100))}</p></>}
             {phase === 'paused' && <h2>Пауза</h2>}
             {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
             <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />

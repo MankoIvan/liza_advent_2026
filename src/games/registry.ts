@@ -133,6 +133,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./tree')),
   },
+  chandelier: {
+    title: 'Почини люстру',
+    intro: 'Лиза, а почему мы сидим в темноте? Я уже принёс стремянку. Посветишь фонариком, пока я ищу, где разорвалась цепь?',
+    outro: 'Лиза, у тебя получилось! Я ещё со стремянки не слез, а ты уже зажгла все лампочки. Как же уютно дома, когда ты рядом!',
+    preview: {
+      src: new URL('./chandelier/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза светит фонариком на погасшую люстру',
+    },
+    postcard: {
+      src: new URL('./chandelier/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза любуется зажжённой люстрой, а я показываю большой палец со стремянки',
+    },
+    icon: 'M12 1v4M5 8l7-3 7 3v11l-7 3-7-3ZM5 8h14M8 13v3h8v-3M12 11v9',
+    layout: 'compact',
+    Component: lazy(() => import('./chandelier')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

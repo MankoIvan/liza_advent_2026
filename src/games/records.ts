@@ -49,6 +49,7 @@ function createRecord({ key, compare, separateModes, normalize }: RecordRules) {
 export const records = {
   snake: createRecord({ key: 'advent-record-snake', compare: Math.max }),
   food: createRecord({ key: 'advent-record-food', compare: Math.max }),
+  chandelier: createRecord({ key: 'advent-record-chandelier', compare: Math.min, separateModes: true }),
   memory: createRecord({ key: 'advent-record-memory-tiles', compare: Math.min, separateModes: true }),
   fifteen: createRecord({ key: 'advent-record-fifteen', compare: Math.min, separateModes: true,
     normalize: moves => moves > 0 ? moves : null }),

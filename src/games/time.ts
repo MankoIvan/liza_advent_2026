@@ -1,4 +1,4 @@
-export function formatMemoryTime(tenths: number, precision: 'seconds' | 'tenths' = 'seconds') {
+export function formatGameTime(tenths: number, precision: 'seconds' | 'tenths' = 'seconds') {
   const minutes = Math.floor(tenths / 600)
   const seconds = String(Math.floor(tenths / 10) % 60).padStart(2, '0')
   const time = `${minutes}:${seconds}`
