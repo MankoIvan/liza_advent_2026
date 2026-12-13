@@ -14,6 +14,7 @@ test('выход из списка сбрасывает сессию и позв
 
   await page.getByRole('button', { name: 'Выйти', exact: true }).click()
   const password = page.getByLabel('Пароль')
+  await expect(password).toHaveAttribute('inputmode', 'numeric')
   await expect(password).toBeVisible()
   await expect(password).toHaveValue('')
   await page.reload()

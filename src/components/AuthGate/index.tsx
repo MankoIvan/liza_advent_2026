@@ -129,6 +129,7 @@ export function AuthGate({ initialPassword, children }: Props) {
             <S.Input
               aria-label="Пароль"
               type="password"
+              inputMode="numeric"
               autoComplete="current-password"
               required
               value={password}
