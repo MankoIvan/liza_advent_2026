@@ -5,12 +5,18 @@ import type { AccessRole } from '../../access'
 import { calendarTitle } from '../../calendar/dates'
 import welcomePostcard from '../../assets/welcome-postcard.jpg'
 import { CalendarDialog } from '../CalendarDialog'
+import { Actions, SecondaryButton } from '../DayPreview/styles'
 import { PrimaryButton } from '../../ui/PrimaryButton'
 import * as S from './styles'
 
 type Props = {
   initialPassword: string | null
-  children: (role: AccessRole, onOpenWelcome: () => void, onSignOut: () => void) => ReactNode
+  children: (role: AccessRole, onOpenWelcome: () => void, onSignOut: () => void, tour: TourState) => ReactNode
+}
+
+export type TourState = {
+  index: number | null
+  onChange: (index: number | null) => void
 }
 
 type Attempt = {
@@ -34,6 +40,7 @@ export function AuthGate({ initialPassword, children }: Props) {
   const [attempt, setAttempt] = useState<Attempt | null>(
     () => initialPassword === null ? null : { password: initialPassword, automatic: true },
   )
+  const [tourIndex, setTourIndex] = useState<number | null>(null)
   const [welcome, setWelcome] = useState(false)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState('')
@@ -85,7 +92,7 @@ export function AuthGate({ initialPassword, children }: Props) {
 
   return (
     <>
-      {role && <div inert={opening}>{children(role, () => setWelcome(true), signOut)}</div>}
+      {role && <div inert={opening}>{children(role, () => setWelcome(true), signOut, { index: tourIndex, onChange: setTourIndex })}</div>}
       {role && welcome && !opening && (
         <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
           <S.WelcomePicture src={welcomePostcard} alt="За ноутбуком у ёлки автор календаря думает о Лизе. На мониторе — пятнадцать окошек." />
@@ -96,9 +103,17 @@ export function AuthGate({ initialPassword, children }: Props) {
             открывай по окошку в нашей зимней гостиной. За каждым — игра и маленький сюрприз.
           </p>
           <p>Пусть эти две недели с календарём пройдут тепло и весело. Обнимаю!</p>
-          <PrimaryButton type="button" data-initial-focus onClick={() => setWelcome(false)}>
-            К календарю
-          </PrimaryButton>
+          <Actions>
+            {(!window.location.hash || window.location.hash === '#list') && (
+              <PrimaryButton type="button" data-initial-focus onClick={() => {
+                setWelcome(false)
+                setTourIndex(0)
+              }}>Показать, как играть</PrimaryButton>
+            )}
+            <SecondaryButton type="button" data-initial-focus onClick={() => setWelcome(false)}>
+              К календарю
+            </SecondaryButton>
+          </Actions>
         </CalendarDialog>
       )}
       {(!role || opening) && <S.Page data-opening={opening} aria-hidden={opening || undefined}>

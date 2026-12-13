@@ -25,7 +25,7 @@ export function DayList({ stateForDay, onPlay, onPostcard, onSignOut }: Props) {
           const { locked, won, current, ready, postcardAvailable, highlight, countdown, icon } = stateForDay(day)
           const playLabel = !ready ? 'Игра пока недоступна' : won ? `Играть ещё в «${games[config.game].title}»` : 'Играть'
           return (
-            <S.Row key={day} data-won={won} aria-disabled={locked} aria-current={current ? 'date' : undefined}>
+            <S.Row key={day} data-tour={day === 1 ? 'countdown' : undefined} data-won={won} aria-disabled={locked} aria-current={current ? 'date' : undefined}>
               {highlight && <DaySparks />}
               <S.Day>
                 <S.DayHeading>

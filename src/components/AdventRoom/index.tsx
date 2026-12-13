@@ -37,6 +37,7 @@ export function AdventRoom({ stateForDay, onOpenDay }: Props) {
             if (locked) {
               return (
                 <S.WindowButton
+                  data-tour={day === 1 ? 'window' : undefined}
                   key={day}
                   type="button"
                   style={style}
@@ -55,6 +56,7 @@ export function AdventRoom({ stateForDay, onOpenDay }: Props) {
 
             return (
               <S.WindowButton
+                data-tour={day === 1 ? 'window' : undefined}
                 key={day}
                 type="button"
                 style={style}

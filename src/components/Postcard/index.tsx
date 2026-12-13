@@ -1,21 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PostcardContent } from '../../calendar/days'
-import { games, type GameId } from '../../games/registry'
+import { games, type GameId, type Illustration } from '../../games/registry'
 import PostcardMusic from '../../games/melody/PostcardMusic'
 import * as S from './styles'
 
 export function Postcard({ description, game }: PostcardContent & { game: GameId }) {
   const { title, postcard: illustration, outro } = games[game]
-  const [hintRevealed, setHintRevealed] = useState(false)
+  return <PostcardView title={title} illustration={illustration} outro={outro} description={description} music={game === 'melody'} />
+}
+
+type ViewProps = PostcardContent & {
+  title: string
+  illustration: Illustration
+  outro: string
+  music?: boolean
+  revealed?: boolean
+}
+
+export function PostcardView({ title, illustration, outro, description, music, revealed }: ViewProps) {
+  const [shown, setHintRevealed] = useState(false)
+  const hintRevealed = revealed ?? shown
   const hintRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
-    if (hintRevealed) hintRef.current?.focus({ preventScroll: true })
-  }, [hintRevealed])
+    if (shown) hintRef.current?.focus({ preventScroll: true })
+  }, [shown])
 
   return (
     <S.Card tabIndex={-1} data-initial-focus>
-      {game === 'melody' ? <PostcardMusic /> : <img
+      {music ? <PostcardMusic /> : <img
+        data-tour="picture"
         src={illustration.src}
         alt={illustration.alt}
         width={1040}
@@ -24,7 +38,7 @@ export function Postcard({ description, game }: PostcardContent & { game: GameId
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
         <p>{outro}</p>
-        <S.Hint>
+        <S.Hint data-tour={hintRevealed ? 'revealed' : 'hint'}>
           <S.Spoiler
             type="button"
             aria-label="Показать подсказку к подарку"

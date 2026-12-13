@@ -1,5 +1,8 @@
 import { Suspense } from 'react'
 import type { AccessRole } from '../access'
+import type { TourState } from '../components/AuthGate'
+import { steps, stepsBeforeStart, tourDayState } from '../components/CalendarTour/steps'
+import { CalendarTour } from '../components/CalendarTour'
 import { AdventRoom } from '../components/AdventRoom'
 import { CalendarDialog } from '../components/CalendarDialog'
 import { PrimaryButton } from '../ui/PrimaryButton'
@@ -19,14 +22,15 @@ import { useNavigation } from '../calendar/navigation'
 import { getDayState } from '../calendar/dayState'
 import type { DayNumber } from '../calendar/days'
 
-export default function App({ role, onOpenWelcome, onSignOut }: {
+export default function App({ role, onOpenWelcome, onSignOut, tour }: {
+  tour: TourState
   role: AccessRole
   onOpenWelcome: () => void
   onSignOut: () => void
 }) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
-  const { day, selected, selectedDay, screen, listView, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
+  const { day, selected, selectedDay, screen, listView: fromList, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
   const completed = wonDays.has(day)
   function stateForDay(number: DayNumber) {
     return getDayState(number, availableDay, currentDay, wonDays, role)
@@ -39,7 +43,7 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
   if (selectedDay && (screen === 'game' || returnToGame)) {
     const { Component, layout } = games[selectedDay.game]
     return (
-      <GamePage key={day} layout={layout} backLabel={listView ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>
+      <GamePage key={day} layout={layout} backLabel={fromList ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>
         <Suspense fallback={<p role="status">Загрузка игры…</p>}>
           <Component role={role} completed={completed} onWin={() => markWon(day)} onPostcard={postcardAvailable ? () => navigate('postcard', day, true) : undefined} />
         </Suspense>
@@ -56,20 +60,24 @@ export default function App({ role, onOpenWelcome, onSignOut }: {
     )
   }
 
+  const tourSteps = availableDay === 0 ? stepsBeforeStart : steps
+  const tourIndex = selectedDay || tour.index === null ? null : Math.min(tour.index, tourSteps.length - 1)
+  const listView = tourIndex === null ? fromList : tourSteps[tourIndex].screen === 'list'
   return (
     <>
-      <ViewButton type="button" onClick={toggleView} aria-label={listView ? 'В гостиную' : 'Список дней'} title={listView ? 'В гостиную' : 'Список дней'}>
+      <ViewButton data-tour="view" type="button" onClick={toggleView} aria-label={listView ? 'В гостиную' : 'Список дней'} title={listView ? 'В гостиную' : 'Список дней'}>
         <CalendarIcon name={listView ? 'room' : 'list'} />
       </ViewButton>
-      <InfoButton type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
+      <InfoButton data-tour="info" type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
         i
       </InfoButton>
       {listView ? (
         <DayList stateForDay={stateForDay}
           onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} onSignOut={onSignOut} />
       ) : (
-        <AdventRoom stateForDay={stateForDay} onOpenDay={day => navigate('day', day)} />
+        <AdventRoom stateForDay={tourIndex === null ? stateForDay : tourDayState(tourIndex)} onOpenDay={day => navigate('day', day)} />
       )}
+      {tourIndex !== null && <CalendarTour steps={tourSteps} index={tourIndex} onChange={tour.onChange} />}
       {selectedDay && (
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
           {showingPostcard ? (
