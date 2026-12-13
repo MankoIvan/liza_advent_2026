@@ -1,0 +1,88 @@
+import { useGamePause } from '../useGamePause'
+import { records } from '../records'
+import { GameOverlayActions } from '../../components/GameOverlayActions'
+import { useState } from 'react'
+import { GameHeader } from '../../components/GameHeader'
+import { EasyModeToggle } from '../../components/EasyModeToggle'
+import { Game, Overlay } from '../boardStyles'
+import { games } from '../registry'
+import type { GameDifficulty, GameProps } from '../types'
+import { deal } from './game'
+import { Answers, Board } from './styles'
+
+type Phase = 'ready' | 'playing' | 'paused' | 'finished'
+export default function Perfume({ role, completed, onWin, onPostcard }: GameProps) {
+  const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
+  const [cards, setCards] = useState(() => deal(difficulty === 'easy'))
+  const [index, setIndex] = useState(0)
+  const [score, setScore] = useState(0)
+  const [phase, setPhase] = useState<Phase>('ready')
+  const [best, setBest] = useState(() => records.perfume.read(difficulty))
+  const [message, setMessage] = useState('')
+  const card = cards[index]
+  const target = difficulty === 'easy' ? 1 : 7
+  const playing = phase === 'playing'
+
+  function changeDifficulty(next: GameDifficulty) {
+    const nextCards = deal(next === 'easy')
+    setDifficulty(next)
+    setCards(nextCards)
+    setBest(records.perfume.read(next))
+  }
+
+  function pause() { setPhase('paused') }
+  useGamePause(playing, pause)
+
+  function play() {
+    if (phase === 'finished') {
+      setCards(deal(difficulty === 'easy'))
+      setIndex(0)
+      setScore(0)
+    }
+    setPhase('playing')
+  }
+
+  function answer(option: typeof card.answer) {
+    if (!playing) return
+    const total = score + Number(option === card.answer)
+    setScore(total)
+    if (index + 1 < cards.length) {
+      setIndex(index + 1)
+      return
+    }
+
+    const result = records.perfume.save(total, difficulty)
+    setBest(result.best)
+    const improved = result.previous !== null && result.isRecord
+    const won = total >= target
+    setMessage(won && !completed ? 'Открытка твоя!' : improved ? 'Новый рекорд!' : won ? 'Ты победила!' : 'Попробуй ещё!')
+    setPhase('finished')
+    if (won) onWin()
+  }
+
+  return <Game>
+    <GameHeader title={games.perfume.title} scoreLabel="Вопрос" score={`${index + 1} из ${cards.length}`}
+      record={best} onPause={playing ? pause : undefined} />
+    <Board>
+      <blockquote aria-live="polite">«{card.answer.review}»</blockquote>
+      <Answers role="group" aria-label="Варианты ответа">
+        {card.options.map(option => <button key={option.name} disabled={!playing}
+          onClick={() => answer(option)}>
+          <img src={option.src} alt="" />
+          <span>{option.brand}</span>
+          <strong>{option.name}</strong>
+        </button>)}
+      </Answers>
+      {!playing && <Overlay>
+        {phase === 'paused' && <h2>Пауза</h2>}
+        {phase === 'finished' && <>
+          <h2>{message}</h2>
+          <p>Верных ответов — {score} из {cards.length}</p>
+        </>}
+        {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+      </Overlay>}
+    </Board>
+    <p>Угадай аромат по отзыву. Для победы нужно угадать {target} из {cards.length}. Результат узнаешь в конце.</p>
+  </Game>
+}

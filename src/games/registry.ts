@@ -149,6 +149,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./chandelier')),
   },
+  perfume: {
+    title: 'Рахат лукум',
+    intro: 'Лиза, я нашёл отзывы на духи. Тут и солёные огурцы, и школьная столовая. Угадаешь, что на самом деле было во флаконе?',
+    outro: 'Лиза, ты узнала духи даже по таким отзывам! Пшикни ещё разок, я уже надел противогаз.',
+    preview: {
+      src: new URL('./perfume/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза зажимает нос, пробуя аромат с бумажной полоски',
+    },
+    postcard: {
+      src: new URL('./perfume/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза распыляет духи, а я в противогазе показываю большой палец',
+    },
+    icon: 'M9 2h6v4H9zM11 6v3m2-3v3M7 9h10q3 0 3 3v7q0 3-3 3H7q-3 0-3-3v-7q0-3 3-3ZM8 13h8v5H8zM18 4h1m2-2h1m-1 4h1',
+    layout: 'compact',
+    Component: lazy(() => import('./perfume')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

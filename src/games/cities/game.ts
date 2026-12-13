@@ -1,3 +1,5 @@
+import { shuffled } from '../shuffled'
+
 const cards = [
   ['Москва', 'Казань', 'Тула', 'Ярославль', 'Красные стены, башня с часами и разноцветные купола'],
   ['Санкт-Петербург', 'Вена', 'Хельсинки', 'Рига', 'Собор с полукруглой колоннадой и стеклянный купол с глобусом'],
@@ -13,15 +15,6 @@ const cards = [
   const id = String(index + 1).padStart(2, '0')
   return { city, alt, options: [city, a, b, c], src: new URL(`./assets/${id}.jpg`, import.meta.url).href }
 })
-
-function shuffled<T>(items: T[]) {
-  const copy = [...items]
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[copy[i], copy[j]] = [copy[j], copy[i]]
-  }
-  return copy
-}
 
 export function deal(easyMode: boolean) {
   return shuffled(cards).slice(0, easyMode ? 1 : cards.length)
