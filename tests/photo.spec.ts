@@ -1,0 +1,107 @@
+import { expect, test, type Page } from '@playwright/test'
+import { initialCats, photographCat } from '../src/games/photo/game'
+
+test('Фотоохота — в городе остаются от трёх до пяти разных котов', () => {
+  let cats = initialCats()
+  for (let i = 0; i < 100; i++) {
+    const others = cats.slice(1)
+    const first = cats[0]
+    cats = photographCat(cats, first)
+    expect(cats.slice(0, -1)).toEqual(others)
+    expect(cats.length).toBeGreaterThanOrEqual(3)
+    expect(cats.length).toBeLessThanOrEqual(5)
+    expect(new Set(cats.map(cat => cat.spot)).size).toBe(cats.length)
+    expect(new Set(cats.map(cat => cat.sprite)).size).toBe(cats.length)
+    expect(cats.map(cat => cat.spot)).not.toContain(first.spot)
+  }
+})
+
+async function enter(page: Page, role: string) {
+  await page.clock.install()
+  await page.goto(`?password=test-${role}&day=10#game-10`)
+  await page.getByText('К календарю').click()
+  await page.getByText('Начать игру').waitFor()
+  await page.clock.pauseAt(new Date(Date.now() + 3000))
+  return page.getByRole('button', { name: /Сфотографировать кота/ })
+}
+
+test('Фотоохота — без снимков коты остаются на своих местах до конца раунда', async ({ page }) => {
+  const cats = await enter(page, 'user')
+  await page.getByText('Начать игру').click()
+  const positions = () => cats.evaluateAll(nodes => nodes.map(node => [
+    node.getAttribute('aria-label'), node.getAttribute('style'),
+  ]))
+  const initial = await positions()
+  await expect(cats).toHaveCount(3)
+  await page.clock.runFor(999)
+  await expect(cats).toHaveCount(3)
+  await page.clock.runFor(1000)
+  await expect(cats).toHaveCount(4)
+  await page.clock.runFor(2001)
+  await expect(cats).toHaveCount(5)
+  const full = await positions()
+  expect(full.slice(0, 3)).toEqual(initial)
+  await page.clock.runFor(26000)
+  await expect(page.getByText('Удачных снимков — 0')).toBeVisible()
+  expect(await positions()).toEqual(full)
+})
+
+test('Фотоохота — после снимка таймер пополнения учитывает паузу', async ({ page }) => {
+  const cats = await enter(page, 'user')
+  await page.getByText('Начать игру').click()
+  await page.clock.runFor(4000)
+  await expect(cats).toHaveCount(5)
+  await cats.first().click()
+  await page.clock.runFor(900)
+  await expect(cats).toHaveCount(4)
+  await page.keyboard.press('Escape')
+  await page.clock.runFor(5000)
+  await expect(cats).toHaveCount(4)
+  await page.getByText('Продолжить').click()
+  await page.clock.runFor(1100)
+  await expect(cats).toHaveCount(5)
+})
+
+test('Фотоохота — десятый снимок открывает открытку, до конца раунда можно улучшать счёт', async ({ page }) => {
+  const cats = await enter(page, 'user')
+  const postcard = page.getByText('Открыть открытку')
+  await expect(postcard).toBeDisabled()
+  await page.getByText('Начать игру').click()
+  await expect(page.getByText('30 с', { exact: true })).toBeVisible()
+  for (let i = 0; i < 9; i++) await cats.first().click()
+  await page.clock.runFor(2500)
+  await page.keyboard.press('Escape')
+  const scene = await cats.evaluateAll(nodes => nodes.map(node => node.outerHTML))
+  await page.clock.runFor(31000)
+  await expect(postcard).toBeDisabled()
+  expect(await cats.evaluateAll(nodes => nodes.map(node => node.outerHTML))).toEqual(scene)
+  await page.getByText('Продолжить').click()
+  await cats.first().click()
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await expect(postcard).toHaveCount(0)
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-10'))).toBe('won')
+  await cats.first().click()
+  await page.clock.runFor(27499)
+  await expect(page.getByText('1 с', { exact: true })).toBeVisible()
+  await page.clock.runFor(1)
+  await expect(page.getByText('Удачных снимков — 11')).toBeVisible()
+  await postcard.click()
+  await expect(page.getByRole('dialog').locator('figure img')).toHaveAttribute('src', /photo\/assets\/postcard.jpg/)
+})
+
+test('Фотоохота — лёгкий режим длится пять секунд и сохраняется при повторе', async ({ page }) => {
+  const cats = await enter(page, 'admin')
+  await expect(page.getByRole('checkbox')).toBeChecked()
+  await page.getByText('Начать игру').click()
+  await expect(page.getByText('5 с', { exact: true })).toBeVisible()
+  await page.clock.runFor(5000)
+  await expect(page.getByText('Попробуй ещё!')).toBeVisible()
+  await page.getByText('Сыграть ещё').click()
+  await expect(cats).toHaveCount(3)
+  await cats.first().click()
+  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await page.clock.runFor(5000)
+  await expect(page.getByText('Удачных снимков — 1')).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('advent-record-photo-admin'))).toBe('1')
+  expect(await page.evaluate(() => localStorage.getItem('advent-record-photo'))).toBeNull()
+})

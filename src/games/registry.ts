@@ -165,6 +165,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./perfume')),
   },
+  photo: {
+    title: 'Фотоохота',
+    intro: 'Лиза, смотри, какой котик на столике! А вон ещё один, на скамейке. Доставай камеру, пока они позируют!',
+    outro: 'Лиза, поздравляю! Ты поймала в кадр целую компанию усатых моделей. А котику из кафе я бы поставил бесконечно много лайков!',
+    preview: {
+      src: new URL('./photo/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза показывает на котика за столиком уличного кафе',
+    },
+    postcard: {
+      src: new URL('./photo/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза показывает фотографию котика с бесконечным числом лайков',
+    },
+    icon: 'M3 7h4l2-3h6l2 3h4q1 0 1 1v11H2V8q0-1 1-1ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
+    layout: 'compact',
+    Component: lazy(() => import('./photo')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',
