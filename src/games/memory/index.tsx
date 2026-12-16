@@ -130,11 +130,14 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
             {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {formatGameTime(Math.floor(elapsed / 100))}</p></>}
             {phase === 'paused' && <h2>Пауза</h2>}
             {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-            <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+            <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+              <p>Найди все пары одинаковых картинок. На поле {pairCount === 2 ? 'две пары' : `${pairCount} пар`}.</p>
+              <p>Открой две плитки подряд. Если картинки совпадут, они останутся открытыми. Если нет, запомни их места, пока плитки не перевернулись обратно.</p>
+              <p>Собери все пары как можно быстрее. Время на паузе не учитывается.</p>
+            </GameOverlayActions>
           </S.Overlay>
         )}
       </S.Board>
-      <p>Открывай по две плитки и запоминай картинки. Найди {difficulty === 'easy' ? 'обе пары' : 'все 12 пар'}.</p>
     </S.Game>
   )
 }

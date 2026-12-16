@@ -23,6 +23,7 @@ test('пятнашки — свайп, пауза, победа и открыт�
   await button('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /fifteen\/assets\/preview.jpg/)
   await button('Играть').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(button('Открыть открытку')).toBeDisabled()
   await button('Начать игру').click()
   const tile = (number: number) => page.locator(`[data-number="${number}"]`)
@@ -62,6 +63,7 @@ test('пятнашки — свайп, пауза, победа и открыт�
 test('администратор собирает пятнашки за один ход и при повторной игре', async ({ page }) => {
   await page.goto('?password=test-admin#game-4')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   for (const name of ['Начать игру', 'Сыграть ещё']) {
     await page.getByRole('button', { name }).click()
     await page.locator('[data-number="15"]').tap()
@@ -75,6 +77,7 @@ test('в пятнашках администратор может выбрать
   await page.addInitScript(() => { Math.random = () => 0 })
   await page.goto('?password=test-admin#game-4')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   const mode = page.getByRole('checkbox', { name: 'Легкий режим' })
   const tile = page.locator('[data-number="1"]')
   await expect(mode).toBeChecked()
@@ -90,6 +93,7 @@ test('цельная картинка открывается до появлен
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('?password=test-admin#game-4')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
   await page.locator('[data-number="15"]').tap()
   const picture = page.getByRole('img', { name: /у заснеженного замка/ })

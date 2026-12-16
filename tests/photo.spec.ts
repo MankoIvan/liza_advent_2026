@@ -20,6 +20,7 @@ async function enter(page: Page, role: string) {
   await page.clock.install()
   await page.goto(`?password=test-${role}&day=10#game-10`)
   await page.getByText('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').waitFor()
   await page.clock.pauseAt(new Date(Date.now() + 3000))
   return page.getByRole('button', { name: /Сфотографировать кота/ })

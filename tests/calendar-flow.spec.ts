@@ -29,6 +29,7 @@ test('выход из списка сбрасывает сессию и позв
 test('каталог открывает нужную игру, админ смотрит открытку и возвращается в список', async ({ page }) => {
   await enter(page, 'admin', '#list')
   await page.getByRole('button', { name: 'Играть, день 1', exact: true }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('heading', { name: 'Змейка' })).toBeVisible()
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -38,6 +39,7 @@ test('каталог открывает нужную игру, админ смо
   await expect(page).toHaveURL(/#list$/)
   expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-1'))).toBeNull()
   await page.getByRole('button', { name: 'Играть, день 2', exact: true }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('heading', { name: 'Memory Tiles' })).toBeVisible()
 })
 
@@ -88,6 +90,7 @@ test('до победы в превью доступны игра и забло�
   const lock = await postcard.locator('img').getAttribute('src')
   expect(lock).toBeTruthy()
   await preview.getByRole('button', { name: 'Играть', exact: true }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(postcard).toBeDisabled()
   await expect(postcard.locator('img')).toBeVisible()
   await expect(postcard.locator('img')).toHaveAttribute('src', lock!)
@@ -134,6 +137,7 @@ test('победа в парах открывает открытку и сохр
     Object.defineProperty(window, 'localStorage', { get() { throw Error('Хранилище отключено') } })
   })
   await enter(page, 'user', '#game-2')
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const postcard = page.getByRole('button', { name: 'Открыть открытку' })
   await expect(postcard).toBeDisabled()
@@ -204,6 +208,7 @@ test('второй день показывает ребус на превью и
 
 test('открытка сохраняет плитку, выход в гостиную сбрасывает попытку', async ({ page }) => {
   await enter(page, 'admin', '#game-2')
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
   await page.getByRole('button', { name: 'Открыть карточку 1', exact: true }).click()
   await page.keyboard.press('Escape')
@@ -226,6 +231,7 @@ test('открытка сохраняет плитку, выход в гости
   await page.getByRole('dialog').getByRole('button', { name: 'В гостиную' }).click()
   await expect(page).toHaveURL(/day=3$/)
   await page.evaluate(() => { location.hash = 'game-2' })
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('button', { name: 'Начать игру' })).toBeVisible()
   await expect(page.getByRole('button', { name: /^Карточка 1:/ })).toHaveCount(0)
 })
@@ -241,6 +247,7 @@ test('день без игры показывает заглушку и сохр
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {
   await enter(page, 'user', '#game-2')
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('checkbox', { name: 'Легкий режим' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Начать игру' }).click()
   const cards = page.getByRole('button', { name: /^Открыть карточку/ })
@@ -265,6 +272,7 @@ for (const { day, label, easy, normal } of [
   test(`администратор меняет сложность только перед стартом, день ${day}`, async ({ page }) => {
     await page.goto(`?password=test-admin#game-${day}`)
     await page.getByRole('button', { name: 'К календарю' }).click()
+    await page.getByRole('button', { name: 'Понятно' }).click()
     const mode = page.getByRole('checkbox', { name: 'Легкий режим' })
     const score = page.getByLabel(label, { exact: true })
     await expect(mode).toBeChecked()
@@ -285,6 +293,7 @@ for (const { day, label, easy, normal } of [
 test('админ собирает две пары и сохраняет отдельный рекорд', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.9999 })
   await enter(page, 'admin', '#game-2')
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
   const cards = page.getByRole('button', { name: /^Открыть карточку/ })
   await expect(cards).toHaveCount(4)
@@ -292,6 +301,9 @@ test('админ собирает две пары и сохраняет отде
     await page.getByRole('button', { name: `Открыть карточку ${index}` }).click()
   }
   await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await page.getByRole('button', { name: 'Правила' }).click()
+  await expect(page.getByRole('dialog', { name: 'Правила' })).toContainText('две пары')
+  await page.getByRole('button', { name: 'Понятно' }).click()
   expect(await page.evaluate(() => localStorage.getItem('advent-record-memory-tiles-admin'))).toMatch(/^\d+$/)
   expect(await page.evaluate(() => localStorage.getItem('advent-record-memory-tiles'))).toBeNull()
   await page.getByRole('button', { name: 'Сыграть ещё' }).click()
@@ -440,4 +452,24 @@ test('последний шаг с отсчётом исчезает при от
   await expect(dialog).toContainText('Шаг 10 из 10')
   await dialog.getByText('Готово').click()
   await expect(page.getByRole('button', { name: '17 декабря, сегодня' })).toBeEnabled()
+})
+
+test('правила учитывают сложность и возвращают на тот же оверлей', async ({ page }) => {
+  await enter(page, 'admin', '#game-2')
+  const rules = page.getByRole('dialog', { name: 'Правила' })
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await expect(rules).toContainText('две пары')
+  await page.keyboard.press('Escape')
+  await page.getByRole('checkbox', { name: 'Легкий режим' }).uncheck()
+  await button('Правила').click()
+  await expect(rules).toContainText('12 пар')
+  await button('Понятно').click()
+  await button('Начать игру').click()
+  await expect(button('Правила')).toHaveCount(0)
+  await button('Пауза').click()
+  await button('Правила').click()
+  await expect(rules).toContainText('12 пар')
+  await button('Закрыть').click()
+  await expect(button('Продолжить')).toBeVisible()
+  await expect(page).toHaveURL(/#game-2$/)
 })

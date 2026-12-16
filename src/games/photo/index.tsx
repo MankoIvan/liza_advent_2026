@@ -147,10 +147,13 @@ export default function Photo({ role, completed, onWin, onPostcard }: GameProps)
           setDifficulty(next)
           setBest(records.photo.read(next))
         }} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>За {seconds} секунд сфотографируй {target === 1 ? 'хотя бы одного кота' : `хотя бы ${target} котов`}.</p>
+          <p>Нажми прямо на котика. Он исчезнет с поля, а ты получишь одно очко. За промах очки не снимаются.</p>
+          <p>Ищи новых котов на улицах города. После победы продолжай снимать до конца таймера, чтобы улучшить рекорд.</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>Нажми на котика, чтобы сделать снимок. За {seconds} секунд сфотографируй {target === 1 ? 'хотя бы одного кота' : 'хотя бы 10 котов'}.</p>
     {playing && message && <strong role="status">{message}</strong>}
   </Game>
 }

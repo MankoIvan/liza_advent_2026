@@ -131,10 +131,12 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
           <h2>{score === song.pitches.length ? 'Браво!' : score > previous ? 'Новый рекорд!' : 'Попробуй ещё!'}</h2>
           <p>{song.title} · Собрано нот — {score} из {song.pitches.length}</p>
         </>}
-        <GameOverlayActions phase={screen} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={screen} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Послушай мелодию и запомни, в каком порядке загораются цветные секторы. Когда увидишь «Твой ход», нажми на них в том же порядке.</p>
+          <p>В каждом раунде добавляется одна нота. Повторяй всю цепочку с самого начала.</p>
+          <p>Для победы повтори цепочку из {target} нот. Потом можешь доиграть мелодию до конца. Первая ошибка завершит попытку.</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>Послушай и повтори цвета по порядку. В каждом раунде прибавляется одна нота.
-      {completed ? ' Сколько нот ты запомнишь?' : ` Повтори цепочку из ${target} нот, чтобы открыть открытку.`}</p>
   </Game>
 }

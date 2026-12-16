@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 test('ёлка открывает открытку только по кнопке после пяти игрушек', async ({ page }) => {
   await page.goto('?password=test-user&day=7#game-7')
   await page.getByText('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('Начать игру').click()
   const tree = page.getByRole('group', { name: 'Ёлка' })
@@ -52,6 +53,7 @@ test('в лёгком режиме можно довесить пятую игр
   await page.setViewportSize({ width: 375, height: 667 })
   await page.goto('?password=test-admin#game-7')
   await page.getByText('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').click()
   const done = page.getByRole('button', { name: 'Готово' })
   await expect(done).toBeDisabled()

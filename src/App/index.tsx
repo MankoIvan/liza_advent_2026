@@ -22,7 +22,8 @@ import { useNavigation } from '../calendar/navigation'
 import { getDayState } from '../calendar/dayState'
 import type { DayNumber } from '../calendar/days'
 
-export default function App({ role, onOpenWelcome, onSignOut, tour }: {
+export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: {
+  entering: boolean
   tour: TourState
   role: AccessRole
   onOpenWelcome: () => void
@@ -41,6 +42,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour }: {
   const returnToGame = showingPostcard && window.history.state?.returnToGame === true
 
   if (selectedDay && (screen === 'game' || returnToGame)) {
+    if (entering) return null
     const { Component, layout } = games[selectedDay.game]
     return (
       <GamePage key={day} layout={layout} backLabel={fromList ? 'К списку дней' : 'В гостиную'} date={decemberDate(day)} onBack={returnToCalendar}>

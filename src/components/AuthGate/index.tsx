@@ -11,7 +11,7 @@ import * as S from './styles'
 
 type Props = {
   initialPassword: string | null
-  children: (role: AccessRole, onOpenWelcome: () => void, onSignOut: () => void, tour: TourState) => ReactNode
+  children: (role: AccessRole, onOpenWelcome: () => void, onSignOut: () => void, tour: TourState, entering: boolean) => ReactNode
 }
 
 export type TourState = {
@@ -92,7 +92,7 @@ export function AuthGate({ initialPassword, children }: Props) {
 
   return (
     <>
-      {role && <div inert={opening}>{children(role, () => setWelcome(true), signOut, { index: tourIndex, onChange: setTourIndex })}</div>}
+      {role && <div inert={opening}>{children(role, () => setWelcome(true), signOut, { index: tourIndex, onChange: setTourIndex }, opening || welcome)}</div>}
       {role && welcome && !opening && (
         <CalendarDialog screen="welcome" onClose={() => setWelcome(false)}>
           <S.WelcomePicture src={welcomePostcard} alt="За ноутбуком у ёлки автор календаря думает о Лизе. На мониторе — пятнадцать окошек." />

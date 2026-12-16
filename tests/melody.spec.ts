@@ -17,6 +17,7 @@ test('десятый раунд открывает музыкальную отк
   await page.goto('?password=test-user&day=6#game-6')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(button('Открыть открытку')).toBeDisabled()
   await button('Начать игру').click()
   const pads = page.getByRole('group', { name: 'Музыкальные секторы' }).getByRole('button')
@@ -54,6 +55,7 @@ test('десятый раунд открывает музыкальную отк
 test('кадры открытки меняются каждые полторы секунды и повторяются по кругу', async ({ page }) => {
   await page.goto('?password=test-admin#game-6')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   const open = page.getByRole('button', { name: 'Открыть открытку' })
   await expect(open).toBeEnabled()
   await page.clock.install()
@@ -72,6 +74,7 @@ test('кадры открытки меняются каждые полторы �
 test('в лёгком режиме третья цепочка засчитывает победу и начинается четвёртая', async ({ page }) => {
   await page.goto('?password=test-admin#game-6')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
   const pads = page.getByRole('group', { name: 'Музыкальные секторы' }).getByRole('button')
   for (let round = 1; round <= 3; round++) {

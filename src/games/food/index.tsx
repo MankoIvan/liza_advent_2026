@@ -133,9 +133,12 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>Обед окончен!</h2><p>Твой счёт — {round.score}.</p></>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Набери {target} очков. Води пальцем по полю или нажимай стрелки ← и →, чтобы подвести меня под падающее блюдо.</p>
+          <p>За каждое любимое блюдо получишь 10 очков. Уворачивайся от блюд с красным сиянием. Каждое из них отнимает одну жизнь. За пропущенную еду штрафа нет.</p>
+          <p>У тебя {maxLives === 1 ? 'одна жизнь' : 'три жизни'}. После победы можно набирать очки, пока есть жизни.</p>
+        </GameOverlayActions>
       </Overlay>}
     </S.Board>
-    <p>Двигай меня пальцем или стрелками ← →. Лови мои любимые блюда (+10). {completed ? 'Попробуй побить свой рекорд.' : `Набери ${target} очков, чтобы открыть открытку.`} Пропускай блюда с красным сиянием.</p>
   </Game>
 }

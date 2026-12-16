@@ -13,13 +13,10 @@ export const Board = styled.div`
   img { pointer-events: none; }
   &[data-won='true'] > section {
     inset: auto 0 0;
-    height: 110px;
-    grid-template-columns: 1fr 1fr;
     gap: 8px;
     padding: 6px;
     background: #101c16f5;
-    h2 { grid-column: 1 / -1; font-size: 24px; }
-    button { min-width: 0; width: 100%; padding-inline: 3px; }
+    h2 { font-size: 24px; }
   }
 `
 

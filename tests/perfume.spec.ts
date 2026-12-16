@@ -38,6 +38,7 @@ test('Рахат лукум — шести ответов мало, семь о�
   await page.getByText('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /perfume\/assets\/preview.jpg/)
   await page.getByRole('button', { name: 'Играть', exact: true }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').click()
   await round(page, 10, 6)
   const postcard = page.getByRole('button', { name: 'Открыть открытку' })
@@ -52,6 +53,7 @@ test('Рахат лукум — шести ответов мало, семь о�
 test('Рахат лукум — два постоянных вопроса и отдельный рекорд', async ({ page }) => {
   await page.goto('?password=test-admin#game-9')
   await page.getByText('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').click()
   await round(page, 2, 1)
   await expect(page.getByText('Открытка твоя!')).toBeVisible()

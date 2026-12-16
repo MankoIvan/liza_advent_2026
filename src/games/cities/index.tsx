@@ -88,9 +88,11 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>{cards.length === 1 ? 'Угадай место по рисунку.' : `Угадай все ${cards.length} мест по рисункам.`} Присмотрись к зданиям и пейзажу, а затем выбери один из четырёх ответов.</p>
+          <p>Изменить ответ уже не получится. Итог узнаешь в конце. Для победы нужно ответить без ошибок.</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>{difficulty === 'easy' ? 'Угадай место по рисунку.' : 'Угадай все 10 мест по рисункам. Выбирай один из четырёх ответов. Результат узнаешь в конце.'}</p>
   </Game>
 }

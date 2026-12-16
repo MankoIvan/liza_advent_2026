@@ -149,10 +149,13 @@ export default function Tree({ role, completed, onWin, onPostcard }: GameProps) 
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'won' && <h2>{firstWin ? 'Открытка твоя!' : 'Ёлка наряжена!'}</h2>}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Перетащи игрушку из коробки на ветку. Одну и ту же игрушку можно брать из коробки сколько угодно раз.</p>
+          <p>Чтобы перевесить украшение, перетащи его на другую ветку. Чтобы снять, верни в коробку.</p>
+          <p>Когда на ёлке будет хотя бы {minimum} игрушек, нажми «Готово». Можешь не спешить и украсить всю ёлку!</p>
+        </GameOverlayActions>
       </Overlay>}
     </S.Board>
     {playing && <S.Done disabled={items.length < minimum} onClick={finish}>Готово</S.Done>}
-    <p>Перетащи на ёлку хотя бы {minimum} игрушек. Чтобы снять игрушку, верни её в коробку.</p>
   </Game>
 }

@@ -16,13 +16,10 @@ export const Board = styled.div`
   &&[data-won='true'] > section {
     @media (prefers-reduced-motion: no-preference) { animation-delay: 2600ms; }
     inset: auto 0 0;
-    grid-template-columns: 1fr 1fr;
     gap: 6px;
     padding: 10px 6px;
     background: #101c16ed;
-    h2, p { grid-column: 1 / -1; }
     h2 { font-size: clamp(21px, 5vw, 30px); }
-    button { min-width: 0; width: 100%; padding-inline: 4px; }
   }
 `
 

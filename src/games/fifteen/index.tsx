@@ -106,9 +106,12 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
         {phase === 'won' && <><h2>{message}</h2><p>Ходов — {moves}</p></>}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Собери фотографию. Расставь фишки от 1 до 15 слева направо, ряд за рядом. Пустая клетка должна оказаться внизу справа.</p>
+          <p>Коснись фишки рядом с пустой клеткой или смахни её в эту клетку. По диагонали ходить нельзя.</p>
+          <p>Каждый сдвиг считается за один ход. Чем меньше ходов, тем лучше!</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>Собери картинку по номерам от 1 до 15 слева направо, ряд за рядом. Смахни соседнюю фишку в пустую клетку или коснись её.</p>
   </Game>
 }

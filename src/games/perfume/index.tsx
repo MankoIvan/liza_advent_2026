@@ -80,9 +80,12 @@ export default function Perfume({ role, completed, onWin, onPostcard }: GameProp
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Прочитай отзыв и угадай, о каком аромате он написан. Выбери один из четырёх флаконов.</p>
+          <p>После выбора изменить ответ нельзя. Сколько ароматов ты узнала, увидишь в конце.</p>
+          <p>Для победы нужно угадать хотя бы {target} из {cards.length}.</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>Угадай аромат по отзыву. Для победы нужно угадать {target} из {cards.length}. Результат узнаешь в конце.</p>
   </Game>
 }

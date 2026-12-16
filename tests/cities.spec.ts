@@ -40,6 +40,7 @@ test('Где я..? — ошибка не прерывает игру, повто
   await button('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /cities\/assets\/preview.jpg/)
   await button('Играть').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(button('Открыть открытку')).toBeDisabled()
   await button('Начать игру').click()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -62,6 +63,7 @@ test('Где я..? — ошибка не прерывает игру, повто
 test('Где я..? — администратор отвечает на один вопрос', async ({ page }) => {
   await page.goto('?password=test-admin#game-5')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('button', { name: 'Открыть открытку' })).toBeEnabled()
   await page.getByRole('button', { name: 'Начать игру' }).click()
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -81,6 +83,7 @@ test('рекорд без localStorage сохраняется при повто�
   await page.goto('?password=test-admin#game-5')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await button('Начать игру').click()
   await round(page, 1)
   await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('1')

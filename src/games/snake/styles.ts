@@ -70,7 +70,7 @@ export const Face = styled.div`
 `
 
 export const Legend = styled.div`
-  display: flex; justify-content: center; gap: 24px; color: var(--paper);
+  display: flex; justify-content: center; gap: 24px; margin-top: 14px;
   span { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
   img { width: auto; height: 26px; }
 `
@@ -128,6 +128,10 @@ export const Overlay = styled.section`
   padding: 14px;
   text-align: center;
   background: #101c16c9;
+  @media (max-width: 350px), (max-height: 470px) {
+    gap: 4px;
+    padding: 6px;
+  }
   @media (prefers-reduced-motion: no-preference) {
     &[data-status="lost"] { animation: ${revealResult} 160ms ease-out 450ms backwards; }
   }
@@ -139,5 +143,5 @@ export const Overlay = styled.section`
   }
   p { color: var(--paper); }
   button { min-width: 150px; }
-  button:first-of-type { margin-top: 8px; background: var(--gold); color: var(--ink); }
+  button:first-of-type { background: var(--gold); color: var(--ink); }
 `

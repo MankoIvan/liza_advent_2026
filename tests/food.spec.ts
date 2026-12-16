@@ -14,6 +14,7 @@ test('на третьем дне работают управление, пауз
   await page.addInitScript(() => { Math.random = () => .5 })
   await page.goto('?password=test-user&day=3#game-3')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await expect(button('Открыть открытку')).toBeDisabled()
   await page.clock.install()
@@ -51,6 +52,7 @@ for (const role of ['admin', 'user']) {
     const lives = role === 'admin' ? 1 : 3
     await page.goto(`?password=test-${role}&day=3#game-3`)
     await page.getByRole('button', { name: 'К календарю' }).click()
+    await page.getByRole('button', { name: 'Понятно' }).click()
     await page.clock.install()
     await page.clock.pauseAt(new Date(Date.now() + 1500))
     await page.evaluate(() => {
@@ -97,6 +99,7 @@ test('администратору хватает одного любимого 
   await page.addInitScript(() => { Math.random = () => .5 })
   await page.goto('?password=test-admin#game-3')
   await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByLabel('Очки')).toHaveText('0 / 10')
   await page.clock.install()
   await page.clock.pauseAt(new Date(Date.now() + 1500))

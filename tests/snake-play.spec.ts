@@ -1,9 +1,10 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
 
-async function openGame(page: Page, role: 'user' | 'admin' = 'user') {
+async function openGame(page: Page, role: 'user' | 'admin' = 'user', replay = false) {
   await page.goto(`?password=test-${role}&day=1#game-1`)
   await page.getByRole('button', { name: 'К календарю' }).click()
+  if (!replay) await page.getByRole('button', { name: 'Понятно' }).click()
   const board = page.getByLabel('Игровое поле')
   await expect(board.getByRole('button', { name: 'Начать игру' })).toBeVisible()
   await page.clock.install()
@@ -101,7 +102,7 @@ for (const replay of [false, true]) {
         return Math.max(0, rolls[Number(score ?? 0) / 10] ?? .5)
       }
     }, replay)
-    const board = await openGame(page)
+    const board = await openGame(page, 'user', replay)
     await page.clock.runFor(1750)
     await page.keyboard.press('ArrowDown')
     await page.clock.runFor(1710)

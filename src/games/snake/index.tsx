@@ -217,11 +217,14 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
           {game.status === 'lost' && <p>Змейка врезалась в хвост.</p>}
           {(game.status === 'lost' || game.status === 'full') && <p>Твой счёт — {game.score}</p>}
           {game.status === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-          <GameOverlayActions phase={game.status} onPlay={startOrResume} onPostcard={onPostcard} actionRef={actionButton} />
+          <GameOverlayActions phase={game.status} onPlay={startOrResume} onPostcard={onPostcard} actionRef={actionButton} completed={completed}>
+            <p>Набери {target} очков. За каждую шоколадку Kinder Pingui ты получаешь {itemPoints} очков, а за мыло теряешь столько же.</p>
+            <p>Проведи пальцем по полю или нажми стрелку, чтобы повернуть. Если переползёшь через край, появишься с противоположной стороны.</p>
+            <p>И шоколадка, и мыло удлиняют хвост. Не врежься в него! После победы можно продолжать игру на рекорд.</p>
+            <S.Legend><span><img src={chocolate} alt="Шоколадка" /> +{itemPoints}</span><span><img src={soap} alt="Мыло" /> −{itemPoints}</span></S.Legend>
+          </GameOverlayActions>
         </S.Overlay>}
       </S.Board>
-      <S.Legend><span><img src={chocolate} alt="Шоколадка" /> +{itemPoints}</span><span><img className="soap" src={soap} alt="Мыло" /> −{itemPoints}</span></S.Legend>
-      <p>Поворачивай свайпом или стрелками. Через край можно пройти на другую сторону.</p>
     </S.Game>
   )
 }

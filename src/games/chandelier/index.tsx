@@ -128,9 +128,12 @@ export default function Chandelier({ role, completed, onWin, onPostcard }: GameP
           setCells(newBoard(next))
           setBest(records.chandelier.read(next))
         }} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} />
+        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+          <p>Соедини выключатель с люстрой непрерывной цепью проводов. Каждое нажатие поворачивает деталь на 90° по часовой стрелке.</p>
+          <p>Следи за золотыми проводами. По ним уже идёт ток от выключателя. Соедини их концы с проводами в соседних клетках.</p>
+          <p>Как только люстра загорится, таймер остановится. Подключать все детали не нужно. Чем быстрее справишься, тем лучше!</p>
+        </GameOverlayActions>
       </Overlay>}
     </Board>
-    <p>Соедини выключатель с люстрой. Нажимай на детали, чтобы повернуть их на 90° по часовой стрелке. Золотом подсвечен путь от выключателя.</p>
   </Game>
 }
