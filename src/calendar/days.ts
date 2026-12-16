@@ -20,7 +20,7 @@ export const days = {
   1: {
     game: 'snake',
     window: { desktop: [19, 32], mobile: [19, 28] },
-    postcard: { ...postcard, description: `${postcard.description} Загляни на книжную полку — за любимой книгой.` },
+    postcard: { description: 'Для первого дня я приберёг самый скромный подарок. Искать его не придётся. Просто протяни ладошки — вручу лично в руки ❤️' },
   },
   2: {
     game: 'memory',
