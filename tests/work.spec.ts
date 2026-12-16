@@ -14,7 +14,7 @@ test('каждая четвёрка содержит два подарка и з
 
 async function enter(page: Page, role: string) {
   await page.clock.install()
-  await page.goto(`?password=test-${role}&day=11#game-11`)
+  await page.goto(`?password=test-${role}&day=2#game-2`)
   await page.getByText('К календарю').click()
   const legend = page.getByRole('dialog').locator('dl')
   await expect(legend.getByRole('img')).toHaveCount(5)
@@ -37,7 +37,7 @@ test('Лиза ловит подарки, задачи падают, пауза 
     await expect(page.getByLabel('Задачи')).toHaveText('0 / 7')
     await expect(page.getByLabel('Подарки')).toHaveText(`${score} / 7`)
     if (gift && score === 6) {
-      expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-11'))).toBeNull()
+      expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-2'))).toBeNull()
     }
     if (gift && score === 7) {
       await page.keyboard.press('Escape')
@@ -63,5 +63,5 @@ test('лёгкий режим без нажатий заканчивается �
   await expect(page.getByText(/^(Блин|Ой|Упс|Ай|Эх|Ой-ой)!$/)).toBeVisible()
   await page.clock.runFor(2850)
   await expect(page.getByText('Игра окончена')).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-11'))).toBeNull()
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-2'))).toBeNull()
 })
