@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
@@ -109,7 +110,7 @@ export default function Chandelier({ role, completed, onWin, onPostcard }: GameP
     const result = records.chandelier.save(tenths, difficulty)
     setElapsed(tenths * 100)
     setBest(result.best)
-    setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Да будет свет!')
+    setMessage(resultTitle({ replay: completed, won: true, improved: result.improved }))
     setPhase('won')
     onWin()
   }, [cells, completed, difficulty, onWin, phase])

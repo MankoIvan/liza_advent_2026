@@ -24,7 +24,7 @@ export const games = {
   snake: {
     title: 'Змейка',
     intro: 'Змейка клянётся, что съела всего один Kinder Pingui. Лиза, а хвост тогда почему уже за углом?',
-    outro: 'Ура, Лиза! Ты набрала нужные очки и прошла «Змейку»!',
+    outro: 'Лиза, ты прошла «Змейку»! Судя по длине хвоста, одним Kinder Pingui тут точно не обошлось.',
     preview: {
       src: new URL('./snake/assets/preview.jpg', import.meta.url).href,
       alt: 'Лиза пробует Kinder Pingui, а на соседней картинке морщится от мыла',

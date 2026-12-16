@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { dayCountdown } from '../../calendar/dates'
+import { dayCountdown, dayOpening } from '../../calendar/dates'
 import { Timer } from './styles'
 
 export function DayCountdown({ day }: { day: number }) {
@@ -15,5 +15,5 @@ export function DayCountdown({ day }: { day: number }) {
   }, [])
 
   const remaining = dayCountdown(day, now)
-  return remaining && <Timer role="timer" aria-label={`До открытия дня ${day}`}>{remaining}</Timer>
+  return remaining && <Timer data-final={dayOpening(day) - now < 60_000} role="timer" aria-label={`До открытия дня ${day}`}>{remaining}</Timer>
 }

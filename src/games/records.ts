@@ -1,3 +1,4 @@
+import { saveProgress } from '../calendar/storage'
 import type { GameDifficulty } from './types'
 import { song } from './melody/songs'
 
@@ -39,9 +40,9 @@ function createRecord({ key, compare, separateModes, normalize }: RecordRules) {
     if (best !== previous) {
       const id = storageKey(difficulty)
       sessionBest.set(id, best)
-      try { localStorage.setItem(id, String(best)) } catch { /* Keep the session record. */ }
+      saveProgress(id, String(best))
     }
-    return { previous, best, isRecord: best !== previous }
+    return { best, improved: previous !== null && best !== previous }
   }
   return { read, save }
 }

@@ -16,6 +16,7 @@ export function useNavigation(availableDay: number) {
     }
   }, [])
 
+  const collection = /^#collection(?:-(\d+)-(preview|postcard))?$/.exec(hash)
   const route = /^#(game|postcard|day)-(\d+)$/.exec(hash)
   const day = Number(route?.[2])
   const selected = dayNumbers.find(number => number === day && day <= availableDay)
@@ -40,6 +41,21 @@ export function useNavigation(availableDay: number) {
     setHash(nextHash)
   }
 
+  function openCollection(picture?: string) {
+    const nextHash = picture ? `#collection-${picture}` : '#collection'
+    window.history.pushState({ fromCollection: Boolean(picture), fromCalendar: !picture }, '', nextHash)
+    setHash(nextHash)
+  }
+
+  function closePicture() {
+    if (window.history.state?.fromCollection) {
+      window.history.back()
+    } else {
+      window.history.replaceState(null, '', '#collection')
+      setHash('#collection')
+    }
+  }
+
   function goToRoom() {
     window.history.replaceState(null, '', window.location.pathname + window.location.search)
     setHash('')
@@ -53,5 +69,9 @@ export function useNavigation(availableDay: number) {
     }
   }
 
-  return { hash, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom }
+  return {
+    hash, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom,
+    collection: collection && { day: Number(collection[1]), preview: collection[2] === 'preview' },
+    openCollection, closePicture,
+  }
 }

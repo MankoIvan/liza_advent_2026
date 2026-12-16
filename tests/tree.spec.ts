@@ -39,7 +39,7 @@ test('ёлка открывает открытку только по кнопк�
   await button('Продолжить').click()
   await expect(tree.locator('img')).toHaveCount(5)
   await done.click()
-  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ты победила!' })).toBeVisible()
   await button('Открыть открытку').click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await button('К игре').click()

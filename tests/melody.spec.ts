@@ -36,6 +36,7 @@ test('десятый раунд открывает музыкальную отк
   await expect(button('Открыть открытку')).toHaveCount(0)
   await expect(pads.first()).toBeEnabled({ timeout: 12_000 })
   await pads.nth(Number(song.sectors[0]) % 4).click()
+  await expect(page.getByRole('heading', { name: 'Ты победила!' })).toBeVisible()
   await expect(page.getByText('We Wish You a Merry Christmas · Собрано нот — 10 из 27')).toBeVisible()
   await button('Открыть открытку').click()
   const play = button('Воспроизвести мелодию')

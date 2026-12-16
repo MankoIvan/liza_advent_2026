@@ -1,3 +1,4 @@
+import { saveProgress } from './storage'
 import { useState } from 'react'
 import { dayNumbers } from './days'
 
@@ -17,19 +18,11 @@ function readLocalWins() {
   return wins
 }
 
-function saveLocalWin(day: number) {
-  try {
-    localStorage.setItem(key(day), 'won')
-  } catch {
-    // React keeps the win for this visit.
-  }
-}
-
 export function useProgress() {
   const [wonDays, setWonDays] = useState(readLocalWins)
 
   function markWon(day: number) {
-    saveLocalWin(day)
+    saveProgress(key(day), 'won')
     setWonDays(previous => previous.has(day) ? previous : new Set(previous).add(day))
   }
   return { wonDays, markWon }

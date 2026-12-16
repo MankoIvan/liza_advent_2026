@@ -70,6 +70,7 @@ for (const role of ['admin', 'user']) {
     await page.clock.runFor(400)
     await expect(page.getByLabel('Жизни: 0')).toHaveText('♡'.repeat(lives))
     await expect(page.getByAltText('Сытый и довольный после обеда')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Игра окончена' })).toBeVisible()
     await page.getByRole('button', { name: 'Сыграть ещё' }).dispatchEvent('click')
     await expect(page.getByAltText('Персонаж')).toBeVisible()
     await expect(page.getByLabel(`Жизни: ${lives}`)).toHaveText('♥'.repeat(lives))

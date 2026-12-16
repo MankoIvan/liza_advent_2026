@@ -43,7 +43,7 @@ test('люстра загорается за один ход, пауза не в
   await button('Продолжить').click()
   await tiles.nth(winningTurn(board)).click()
   await expect(page.getByLabel(/^Люстра горит/)).toBeVisible()
-  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ты победила!' })).toBeVisible()
   const record = await page.evaluate(() => localStorage.getItem('advent-record-chandelier-admin'))
   expect(Number(record)).toBeGreaterThanOrEqual(12)
   expect(Number(record)).toBeLessThan(300)

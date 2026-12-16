@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -20,8 +21,8 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
   const [stage, setStage] = useState<Stage>('lead')
   const [round, setRound] = useState(1)
   const [index, setIndex] = useState(0)
-  const [best, setBest] = useState(() => records.melody.read(difficulty) ?? 0)
-  const [previous, setPrevious] = useState(best)
+  const [best, setBest] = useState(() => records.melody.read(difficulty))
+  const [attempt, setAttempt] = useState({ replay: completed, best })
   const [showNotice, setShowNotice] = useState(false)
   const [score, setScore] = useState(0)
   const audio = useRef<AudioContext | null>(null)
@@ -76,7 +77,7 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
     void audio.current?.resume().catch(() => {})
     if (screen !== 'paused') {
       remaining.current = null
-      setPrevious(best)
+      setAttempt({ replay: completed, best })
       setShowNotice(false)
       setRound(1)
       setScore(0)
@@ -98,7 +99,7 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
       return
     }
     setScore(round)
-    if (round > best) setBest(records.melody.save(round, difficulty).best)
+    if (best === null || round > best) setBest(records.melody.save(round, difficulty).best)
     if (round === target && !completed) {
       setShowNotice(true)
       onWin()
@@ -125,10 +126,10 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
       {playing && showNotice && <Notice role="status">Открытка твоя!</Notice>}
       {!playing && <Overlay>
         {screen === 'ready' && <EasyModeToggle role={role} difficulty={difficulty}
-          onChange={next => { setDifficulty(next); setBest(records.melody.read(next) ?? 0) }} />}
+          onChange={next => { setDifficulty(next); setBest(records.melody.read(next)) }} />}
         {screen === 'paused' && <h2>Пауза</h2>}
         {screen === 'finished' && <>
-          <h2>{score === song.pitches.length ? 'Браво!' : score > previous ? 'Новый рекорд!' : 'Попробуй ещё!'}</h2>
+          <h2>{resultTitle({ replay: attempt.replay, won: score >= target, improved: attempt.best !== null && score > attempt.best })}</h2>
           <p>{song.title} · Собрано нот — {score} из {song.pitches.length}</p>
         </>}
         <GameOverlayActions phase={screen} onPlay={play} onPostcard={onPostcard} completed={completed}>

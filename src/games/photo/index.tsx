@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useEffect, useRef, useState } from 'react'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
@@ -31,10 +32,12 @@ export default function Photo({ role, completed, onWin, onPostcard }: GameProps)
   const [cats, setCats] = useState(initialCats)
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(() => records.photo.read(difficulty))
-  const [message, setMessage] = useState('')
+  const [attempt, setAttempt] = useState({ replay: completed, best })
   const [elapsed, setElapsed] = useState(0)
   const [flash, setFlash] = useState<{ left: string; top: string; id: number } | null>(null)
-  const previousBest = useRef(best)
+  const improved = attempt.best !== null && score > attempt.best
+  const won = score >= target
+  const message = attempt.replay ? (improved ? 'Новый рекорд!' : '') : (won ? 'Открытка твоя!' : '')
   const start = useRef(0)
   const liveCats = useRef(cats)
   const nextSpawn = useRef(Infinity)
@@ -50,9 +53,8 @@ export default function Photo({ role, completed, onWin, onPostcard }: GameProps)
     if (phase !== 'paused') {
       updateCats(initialCats())
       nextSpawn.current = spawnDelay()
-      previousBest.current = best
+      setAttempt({ replay: completed, best })
       setScore(0)
-      setMessage('')
       setElapsed(0)
     }
     start.current = performance.now() - (phase === 'paused' ? elapsed : 0)
@@ -101,14 +103,8 @@ export default function Photo({ role, completed, onWin, onPostcard }: GameProps)
     setScore(total)
     if (liveCats.current.length === 5) nextSpawn.current = now - start.current + spawnDelay()
     updateCats(photographCat(liveCats.current, cat))
-    const result = records.photo.save(total, difficulty)
-    setBest(result.best)
-    if (total === target && !completed) {
-      setMessage('Открытка твоя!')
-      onWin()
-    } else if (result.isRecord && previousBest.current !== null && total === previousBest.current + 1 && message !== 'Открытка твоя!') {
-      setMessage('Новый рекорд!')
-    }
+    setBest(records.photo.save(total, difficulty).best)
+    if (total === target && !completed) onWin()
   }
 
   return <Game>
@@ -140,7 +136,7 @@ export default function Photo({ role, completed, onWin, onPostcard }: GameProps)
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'finished' && <>
-          <h2>{message || (score >= target ? 'Ты победила!' : 'Попробуй ещё!')}</h2>
+          <h2>{resultTitle({ replay: attempt.replay, won, improved })}</h2>
           <p>Удачных снимков — {score}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={next => {

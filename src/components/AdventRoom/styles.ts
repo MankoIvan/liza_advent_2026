@@ -7,9 +7,93 @@ const float = keyframes`
   80% { transform: translate(-1px, 1px); }
 `
 
+const ignite = keyframes`
+  0%, 44% {
+    background: var(--day-locked);
+    border-color: #e1bc79;
+    color: transparent;
+    box-shadow: inset 0 0 0 3px #2b2d28, 0 0 14px #f2b45066;
+  }
+  58% {
+    background: #b65530;
+    box-shadow: inset 0 0 0 3px #ffe4a3, 0 0 30px 7px #ffbe55ae;
+  }
+  78% { background: var(--day-today); color: #fff0cb; }
+`
+
+const shake = keyframes`
+  0% { transform: translateY(-9px) scale(.36); }
+  20% { transform: rotate(-14deg); }
+  33% { transform: rotate(12deg); }
+  46% { transform: rotate(-9deg); }
+  57% { transform: rotate(5deg); }
+  66% { transform: rotate(0); }
+  83% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(1.2); }
+`
+
+const release = keyframes`
+  to { transform: translateY(-4px) rotate(-32deg); }
+`
+
+const scatter = keyframes`
+  0% { opacity: 0; transform: scale(.25); }
+  12%, 52% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(100deg) scale(.35); }
+`
+
+const fade = keyframes`
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+`
+
+export const Unlock = styled.span`
+  display: none;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: no-preference) {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    place-items: center;
+    animation: ${fade} 1.8s both;
+
+    svg {
+      width: 32px;
+      overflow: visible;
+      filter: drop-shadow(0 1px 4px #ffbc4266);
+      animation: ${shake} 1s ease-in-out both;
+    }
+
+    g {
+      transform-origin: 8px 20px;
+      animation: ${release} .18s .6s ease-out both;
+    }
+
+    i {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #fff8ce;
+      clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+      animation: ${scatter} .85s var(--delay) cubic-bezier(.15,.62,.38,1) both;
+    }
+
+    i:nth-child(even) {
+      width: 4px;
+      height: 4px;
+      background: #ffdb74;
+      box-shadow: 0 0 6px #ffbf44;
+      border-radius: 50%;
+      clip-path: none;
+    }
+  }
+`
+
 export const Root = styled.main`
   --gutter: clamp(4px, 0.7vw, 10px);
   padding: var(--gutter);
+  overflow: clip;
 `
 
 export const Scene = styled.section`
@@ -115,6 +199,12 @@ export const WindowButton = styled.button`
     pointer-events: none;
   }
 
+  > [data-final='true'] {
+    font-size: 24px;
+    padding: 2px 9px;
+    box-shadow: 0 0 12px #f6bd5359;
+  }
+
   &[data-state='today'] {
     width: 106px;
     height: 81px;
@@ -171,8 +261,11 @@ export const WindowButton = styled.button`
       animation-delay: -5s;
     }
 
-    &:enabled:hover,
-    &:focus-visible { animation-play-state: paused; }
+    &&[data-unlocking] {
+      animation: ${ignite} 1.8s ease-out both;
+    }
+
+    &:not([data-unlocking]):is(:enabled:hover, :focus-visible) { animation-play-state: paused; }
   }
 `
 

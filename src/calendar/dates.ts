@@ -36,13 +36,17 @@ export function untilMoscowMidnight(now: Date) {
   return dayMs - (now.getTime() + 3 * 60 * 60 * 1000) % dayMs
 }
 
+export function dayOpening(day: number) {
+  return Date.UTC(calendarYear, 11, decemberDate(day), -3)
+}
+
 export function dayCountdown(day: number, now: number) {
-  const opening = Date.UTC(calendarYear, 11, decemberDate(day), -3)
-  const remaining = opening - now
+  const remaining = dayOpening(day) - now
   if (remaining <= 0) return null
 
   const lastDay = remaining < 86_400_000
   const seconds = lastDay ? Math.min(86_399, Math.ceil(remaining / 1000)) : Math.ceil(remaining / 60_000) * 60
+  if (remaining < 60_000) return `${seconds} с`
   const days = Math.floor(seconds / 86400)
   const hours = Math.floor(seconds / 3600) % 24
   const minutes = Math.floor(seconds / 60) % 60

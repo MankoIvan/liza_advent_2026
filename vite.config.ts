@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'ADVENT_')
   const user = env.ADVENT_USER_PASSWORD
   const admin = env.ADVENT_ADMIN_PASSWORD
@@ -13,9 +13,17 @@ export default defineConfig(({ mode }) => {
 
   const hashPassword = (password: string) => createHash('sha256').update(password).digest('hex')
 
+  const version = command === 'build' ? Date.now() : 0
+
   return {
-    plugins: [react()],
+    plugins: [react(), {
+      name: 'calendar-version',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ version }) })
+      },
+    }],
     define: {
+      __BUILD_VERSION__: version,
       __ADVENT_PASSWORD_HASHES__: JSON.stringify({ user: hashPassword(user), admin: hashPassword(admin) }),
     },
   }

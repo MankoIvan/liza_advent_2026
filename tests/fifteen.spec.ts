@@ -49,7 +49,7 @@ test('пятнашки — свайп, пауза, победа и открыт�
   for (const n of [1, 3, 2, 1, 3, 2, 1, 3, 2, 1, 7, 4, 3, 2, 1, 6, 5, 1, 2, 3, 4, 8, 12]) {
     await tile(n).tap()
   }
-  await expect(page.getByText('Открытка твоя!')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ты победила!' })).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(await page.evaluate(() => localStorage.getItem('advent-record-fifteen'))).toBe('24')
   await button('Открыть открытку').tap()

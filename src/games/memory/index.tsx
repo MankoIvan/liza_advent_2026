@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -99,7 +100,7 @@ export default function MemoryGame({ role, completed, onWin, onPostcard }: GameP
     if (next.length === deck.length) {
       const result = records.memory.save(Math.floor(time / 100), difficulty)
       setBest(result.best)
-      setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Все пары найдены!')
+      setMessage(resultTitle({ replay: completed, won: true, improved: result.improved }))
       setElapsed(time)
       setPhase('won')
       onWin()

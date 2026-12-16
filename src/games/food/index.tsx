@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -20,7 +21,8 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
   const maxLives = difficulty === 'easy' ? 1 : 3
   const [round, setRound] = useState(() => newRound(maxLives))
   const [phase, setPhase] = useState<Phase>('ready')
-  const [best, setBest] = useState(() => records.food.read() ?? 0)
+  const [best, setBest] = useState(() => records.food.read())
+  const [result, setResult] = useState('')
   const attempt = useRef({ initialBest: best, replay: completed })
   const live = useRef(round)
   const audio = useRef<AudioContext | null>(null)
@@ -62,9 +64,11 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       if (next.score > previous.score) setBest(records.food.save(next.score).best)
       const { replay, initialBest } = attempt.current
       if (!replay && previous.score < target && next.score >= target) setNotice('Открытка твоя!')
-      if (replay && previous.score <= initialBest && next.score > initialBest) setNotice('Новый рекорд!')
-      if (next.lives === 0) setPhase('lost')
-      else frame = requestAnimationFrame(tick)
+      if (replay && initialBest !== null && previous.score <= initialBest && next.score > initialBest) setNotice('Новый рекорд!')
+      if (next.lives === 0) {
+        setResult(resultTitle({ replay, won: next.score >= target, improved: initialBest !== null && next.score > initialBest }))
+        setPhase('lost')
+      } else frame = requestAnimationFrame(tick)
     }
     function key(event: KeyboardEvent) {
       if (event.altKey || event.metaKey || event.ctrlKey) return
@@ -100,7 +104,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     if (phase !== 'paused') {
       live.current = newRound(maxLives)
       setRound(live.current)
-      attempt.current = { replay: completed, initialBest: records.food.read() ?? 0 }
+      attempt.current = { replay: completed, initialBest: records.food.read() }
     }
     setNotice('')
     setPhase('playing')
@@ -131,7 +135,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       {notice && playing && <S.Notice role="status">{notice}</S.Notice>}
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
-        {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>Обед окончен!</h2><p>Твой счёт — {round.score}.</p></>}
+        {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>{result}</h2><p>Твой счёт — {round.score}.</p></>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
         <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
           <p>Набери {target} очков. Води пальцем по полю или нажимай стрелки ← и →, чтобы подвести меня под падающее блюдо.</p>

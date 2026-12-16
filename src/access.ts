@@ -37,7 +37,8 @@ export function saveAccess(role: AccessRole | null) {
 export function takePasswordFromUrl() {
   const url = new URL(window.location.href)
   const password = url.searchParams.get('password')
-  if (password !== null) {
+  if (password !== null || url.searchParams.has('adventBuild')) {
+    url.searchParams.delete('adventBuild')
     url.searchParams.delete('password')
     window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
   }

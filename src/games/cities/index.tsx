@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -55,9 +56,8 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
 
     const result = records.cities.save(total, difficulty)
     setBest(result.best)
-    const improved = result.previous !== null && result.isRecord
     const won = total === cards.length
-    setMessage(won && !completed ? 'Открытка твоя!' : improved ? 'Новый рекорд!' : won ? 'Всё верно!' : 'Попробуй ещё!')
+    setMessage(resultTitle({ replay: completed, won, improved: result.improved }))
     setPhase('finished')
     if (won) onWin()
   }

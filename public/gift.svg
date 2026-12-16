@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" stroke="#421b20" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Box and folded ribbon -->
+  <path fill="#f3393d" d="M8 40 59 53 88 37 86 76 58 92 10 78Z"/>
+  <path fill="#b41636" d="M59 53 88 37 86 76 58 92Z"/>
+  <path fill="#ffcf37" stroke-width="2.6" d="M26 45 42 49 42 87 27 83Z"/>
+  <path fill="#f59117" stroke-width="2.6" d="M69 47 80 41 78 81 68 86Z"/>
+  <path fill="#680f26" opacity=".4" stroke="none" d="M9 44 59 57 87 41 87 49 59 65 9 52Z"/>
+  <path fill="none" stroke="#ff9680" stroke-width="2.6" d="m14 56 .6 16 5 1.5"/>
+  <path stroke="#fff190" stroke-width="3" d="m31 61 .4 17"/>
+  <!-- Overhanging lid -->
+  <path fill="#ff7160" d="M4 33 39 18 92 27 59 46Z"/>
+  <path fill="#ff4541" d="M4 33 59 46 92 27 91 40 59 59 5 45Z"/>
+  <path fill="#d41b37" d="M59 46 92 27 91 40 59 59Z"/>
+  <g stroke-width="2.6">
+    <path fill="#ffe16a" d="M16 28 29 22 81 33 69 40Z"/>
+    <path fill="#ffa51c" d="M69 40 81 33 80 47 69 53Z"/>
+    <path fill="#ffe66b" d="M23 37.5 58 21 75 24 42 42Z"/>
+    <path fill="#ffd23c" d="M23 37.5 42 42 42 55 24 50Z"/>
+    <path stroke="#fff4ac" d="m28 42 .3 5"/>
+    <path stroke="#ffada0" d="m9 38 9 2"/>
+  </g>
+  <!-- Bow -->
+  <path fill="#ffca2f" d="M48 28C35 34 13 29 14 17 15 2 29-1 40 11Q47 18 48 28Z"/>
+  <path fill="#ffce32" d="M47 26C49 10 66-5 76 7 89 24 63 31 47 29Z"/>
+  <g stroke-width="2.5">
+    <path fill="#e67819" d="M40 25C30 12 19 12 21 19Q23 25 40 25Z"/>
+    <path fill="#e67819" d="M55 24C60 13 73 8 72 16Q70 22 55 24Z"/>
+    <path fill="none" stroke="#fff5b6" stroke-width="3.5" d="M20 12Q25 5 32 10M57 13Q63 6 69 7"/>
+  </g>
+  <path fill="#ffbc20" d="M40 23Q42 16 51 18T56 30Q54 35 44 33 37 32 40 23Z"/>
+  <path stroke="#fff092" stroke-width="3" d="M45 25Q45 22 49 22"/>
+</svg>

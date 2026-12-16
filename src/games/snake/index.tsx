@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -31,7 +32,8 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   const [game, setGame] = useState(initialGame)
   const [pickup, setPickup] = useState<{ cell: number; points: number; length: number } | null>(null)
   const [milestone, setMilestone] = useState('')
-  const attempt = useRef({ replay: false, best: 0, celebrated: false })
+  const [result, setResult] = useState('')
+  const attempt = useRef({ replay: false, best: 0, peak: 0 })
   const live = useRef(game)
   const clock = useRef({ step: 0, soap: 0 })
   const swipe = useRef<{ id: number; x: number; y: number; direction?: Direction } | null>(null)
@@ -60,14 +62,23 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
     if (action.type !== 'step') return
     if (next.status === 'lost') playSound(audio.current, 'lost')
     if (next.direction !== before.direction) playSound(audio.current, 'turn')
+    const run = attempt.current
+    const previousPeak = run.peak
+    run.peak = Math.max(previousPeak, next.score)
+    if (next.status === 'lost' || next.status === 'full') {
+      setResult(resultTitle({
+        replay: run.replay,
+        won: run.peak >= target,
+        improved: run.peak > run.best,
+      }))
+    }
     if (next.score === before.score) return
     const points = next.score - before.score
     const bitter = points < 0
     setPickup({ cell: next.body[0], points, length: next.body.length })
-    if (next.score > before.score && next.score > attempt.current.best) setRecord(records.snake.save(next.score).best)
-    const run = attempt.current
-    if (!run.celebrated && (run.replay ? next.score > run.best : next.score >= target)) {
-      run.celebrated = true
+    if (run.peak > previousPeak && run.peak > run.best) setRecord(records.snake.save(next.score).best)
+    const threshold = run.replay ? run.best + 1 : target
+    if (previousPeak < threshold && run.peak >= threshold) {
       setMilestone(run.replay ? 'Новый рекорд!' : 'Открытка твоя!')
     }
     playSound(audio.current, bitter ? 'bad' : 'good')
@@ -157,7 +168,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
       audio.current ??= new AudioContext()
       void audio.current.resume().catch(() => {})
     } catch { /* Audio is optional. */ }
-    if (game.status !== 'paused') attempt.current = { replay: completed, best, celebrated: false }
+    if (game.status !== 'paused') attempt.current = { replay: completed, best, peak: 0 }
     apply({ type: game.status === 'paused' ? 'resume' : 'start' })
   }
 
@@ -173,7 +184,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   }
 
   const face = <S.Face data-direction={game.direction} data-playing={playing} aria-label="Голова змейки" role="img"><span /><span /></S.Face>
-  const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: 'Игра окончена', full: 'Поле заполнено!', playing: '' }[game.status]
+  const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: result, full: result, playing: '' }[game.status]
   return (
     <S.Game>
       <GameHeader title={games.snake.title} record={best || null}

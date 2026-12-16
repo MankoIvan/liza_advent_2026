@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -59,7 +60,7 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
 
     const result = records.fifteen.save(total, difficulty)
     setBest(result.best)
-    setMessage(!completed ? 'Открытка твоя!' : result.isRecord ? 'Новый рекорд!' : 'Картинка собрана!')
+    setMessage(resultTitle({ replay: completed, won: true, improved: result.improved }))
     setPhase('won')
     onWin()
   }

@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useGamePause } from '../useGamePause'
 import { records } from '../records'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
@@ -53,9 +54,8 @@ export default function Perfume({ role, completed, onWin, onPostcard }: GameProp
 
     const result = records.perfume.save(total, difficulty)
     setBest(result.best)
-    const improved = result.previous !== null && result.isRecord
     const won = total >= target
-    setMessage(won && !completed ? 'Открытка твоя!' : improved ? 'Новый рекорд!' : won ? 'Ты победила!' : 'Попробуй ещё!')
+    setMessage(resultTitle({ replay: completed, won, improved: result.improved }))
     setPhase('finished')
     if (won) onWin()
   }

@@ -46,3 +46,8 @@ export const InfoButton = styled(ViewButton)`
   right: clamp(12px, 2vw, 32px);
   font: italic bold 24px/1 Georgia, serif;
 `
+
+export const CollectionButton = styled(ViewButton)`
+  left: auto;
+  right: calc(clamp(12px, 2vw, 32px) + 52px);
+`

@@ -1,3 +1,4 @@
+import { resultTitle } from '../resultTitle'
 import { useRef, useState, type PointerEvent } from 'react'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
@@ -60,7 +61,7 @@ export default function Tree({ role, completed, onWin, onPostcard }: GameProps) 
   const [drag, setDrag] = useState<Drag | null>(null)
   const [praise, setPraise] = useState<{ item: Decoration; index: number } | null>(null)
   const nextPraise = useRef(0)
-  const [firstWin, setFirstWin] = useState(false)
+  const [message, setMessage] = useState('')
   const tree = useRef<HTMLDivElement>(null)
   const tray = useRef<HTMLDivElement>(null)
   const playing = phase === 'playing'
@@ -81,7 +82,7 @@ export default function Tree({ role, completed, onWin, onPostcard }: GameProps) 
     if (!playing || items.length < minimum) return
     setPraise(null)
     setDrag(null)
-    setFirstWin(!completed)
+    setMessage(resultTitle({ replay: completed, won: true }))
     setPhase('won')
     onWin()
   }
@@ -148,7 +149,7 @@ export default function Tree({ role, completed, onWin, onPostcard }: GameProps) 
       {phase !== 'playing' && <Overlay>
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
         {phase === 'paused' && <h2>Пауза</h2>}
-        {phase === 'won' && <h2>{firstWin ? 'Открытка твоя!' : 'Ёлка наряжена!'}</h2>}
+        {phase === 'won' && <h2>{message}</h2>}
         <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
           <p>Перетащи игрушку из коробки на ветку. Одну и ту же игрушку можно брать из коробки сколько угодно раз.</p>
           <p>Чтобы перевесить украшение, перетащи его на другую ветку. Чтобы снять, верни в коробку.</p>

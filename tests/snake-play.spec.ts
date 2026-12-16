@@ -85,12 +85,17 @@ test('после столкновения видны причина и кноп�
   await expect(page.getByLabel('Очки')).toHaveText('0 / 100')
 })
 
-for (const replay of [false, true]) {
-  test(replay ? 'в повторной партии эффект появляется при улучшении рекорда' : 'первая победа отмечается один раз, даже если продолжить игру', async ({ page }) => {
-    await page.addInitScript(replay => {
+for (const [replay, score, title] of [
+  [false, 100, 'Ты победила!'],
+  [false, 110, 'Ты победила!'],
+  [true, 100, 'Игра окончена'],
+  [true, 110, 'Новый рекорд!'],
+] as const) {
+  test(`Змейка — ${replay ? 'повторная' : 'первая'} партия, столкновение после ${score} очков — «${title}»`, async ({ page }) => {
+    await page.addInitScript(({ replay, score }) => {
       if (replay) localStorage.setItem('advent-preview-day-1', 'won')
       // Feed along the row, then down the last column before the soap moves.
-      const foods = [79, 80, 81, 82, 83, 95, 107, 119, 131, 143, 11]
+      const foods = [79, 80, 81, 82, 83, 95, 107, 119, 131, 143, score === 100 ? 30 : 11]
       const body = [78, 77, 76]
       const rolls = foods.map((cell, index) => {
         body.unshift(cell)
@@ -101,7 +106,7 @@ for (const replay of [false, true]) {
         const score = document.querySelector('output')?.textContent?.match(/\d+/)?.[0]
         return Math.max(0, rolls[Number(score ?? 0) / 10] ?? .5)
       }
-    }, replay)
+    }, { replay, score })
     const board = await openGame(page, 'user', replay)
     await page.clock.runFor(1750)
     await page.keyboard.press('ArrowDown')
@@ -109,10 +114,21 @@ for (const replay of [false, true]) {
     await expect(page.getByLabel('Очки')).toHaveText('✓ 100')
     await expect(board.getByText('Новый рекорд!')).toHaveCount(0)
     if (!replay) await expect(board.getByText('Открытка твоя!')).toBeVisible()
-    await page.clock.runFor(285)
-    await expect(page.getByLabel('Очки')).toHaveText('✓ 110')
-    if (replay) await expect(board.getByText('Новый рекорд!')).toBeVisible()
-    else await expect(board.getByText('Новый рекорд!')).toHaveCount(0)
+    if (score > 100) {
+      await page.clock.runFor(285)
+      await expect(page.getByLabel('Очки')).toHaveText('✓ 110')
+      if (replay) await expect(board.getByText('Новый рекорд!')).toBeVisible()
+      else await expect(board.getByText('Новый рекорд!')).toHaveCount(0)
+    }
     await expect(page.getByRole('button', { name: 'Открыть открытку' })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await board.getByRole('button', { name: 'Продолжить' }).dispatchEvent('click')
+    await page.keyboard.press('ArrowLeft')
+    await page.keyboard.press('ArrowUp')
+    await page.clock.runFor(300)
+    await page.keyboard.press('ArrowRight')
+    await page.clock.runFor(900)
+    await expect(page.getByLabel('Очки')).toHaveText(`✓ ${score}`)
+    await expect(board.getByRole('heading', { name: title })).toBeVisible()
   })
 }

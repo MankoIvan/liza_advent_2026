@@ -12,15 +12,17 @@ import { GamePage } from '../components/GamePage'
 import { Postcard } from '../components/Postcard'
 import { CalendarIcon } from '../components/CalendarIcon'
 import { DayList } from '../components/DayList'
-import { InfoButton, ViewButton } from './styles'
+import { PostcardCollection } from '../components/PostcardCollection'
+import { CollectionButton, InfoButton, ViewButton } from './styles'
 import { games } from '../games/registry'
 import { decemberDate } from '../calendar/dates'
+import { useSiteUpdates } from '../calendar/useSiteUpdates'
 import { useCalendarDays } from '../calendar/useCalendarDays'
 import { useProgress } from '../calendar/useProgress'
 import { useNavigation } from '../calendar/navigation'
 
 import { getDayState } from '../calendar/dayState'
-import type { DayNumber } from '../calendar/days'
+import { dayNumbers, type DayNumber } from '../calendar/days'
 
 export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: {
   entering: boolean
@@ -31,7 +33,16 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
 }) {
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
-  const { day, selected, selectedDay, screen, listView: fromList, navigate, toggleView, returnToCalendar, goToRoom } = useNavigation(availableDay)
+  const {
+    collection, day, selected, selectedDay, screen, listView: fromList, navigate, toggleView,
+    returnToCalendar, goToRoom, openCollection, closePicture,
+  } = useNavigation(availableDay)
+  const collected = dayNumbers.filter(number => {
+    const { ready, postcardAvailable } = stateForDay(number)
+    return ready && postcardAvailable
+  })
+  const showCollection = collection && collected.length > 0
+  useSiteUpdates(role, !entering && tour.index === null && !selectedDay && !showCollection)
   const completed = wonDays.has(day)
   function stateForDay(number: DayNumber) {
     return getDayState(number, availableDay, currentDay, wonDays, role)
@@ -62,6 +73,13 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
     )
   }
 
+  if (showCollection) {
+    const pictureDay = collected.find(number => number === collection.day)
+    return <PostcardCollection collected={collected} onBack={returnToCalendar}
+      pictureDay={entering ? undefined : pictureDay} picture={collection.preview ? 'preview' : 'postcard'}
+      onOpen={openCollection} onClose={closePicture} />
+  }
+
   const tourSteps = availableDay === 0 ? stepsBeforeStart : steps
   const tourIndex = selectedDay || tour.index === null ? null : Math.min(tour.index, tourSteps.length - 1)
   const listView = tourIndex === null ? fromList : tourSteps[tourIndex].screen === 'list'
@@ -70,6 +88,11 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
       <ViewButton data-tour="view" type="button" onClick={toggleView} aria-label={listView ? 'В гостиную' : 'Список дней'} title={listView ? 'В гостиную' : 'Список дней'}>
         <CalendarIcon name={listView ? 'room' : 'list'} />
       </ViewButton>
+      {!listView && tourIndex === null && collected.length > 0 && (
+        <CollectionButton type="button" onClick={() => openCollection()} aria-label="Коллекция открыток" title="Коллекция открыток">
+          <CalendarIcon name="collection" />
+        </CollectionButton>
+      )}
       <InfoButton data-tour="info" type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
         i
       </InfoButton>
@@ -77,7 +100,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
         <DayList stateForDay={stateForDay}
           onPlay={day => navigate('game', day)} onPostcard={day => navigate('postcard', day)} onSignOut={onSignOut} />
       ) : (
-        <AdventRoom stateForDay={tourIndex === null ? stateForDay : tourDayState(tourIndex)} onOpenDay={day => navigate('day', day)} />
+        <AdventRoom currentDay={tourIndex === null ? currentDay : null} stateForDay={tourIndex === null ? stateForDay : tourDayState(tourIndex)} onOpenDay={day => navigate('day', day)} />
       )}
       {tourIndex !== null && <CalendarTour steps={tourSteps} index={tourIndex} onChange={tour.onChange} />}
       {selectedDay && (
