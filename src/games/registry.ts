@@ -181,6 +181,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./photo')),
   },
+  work: {
+    title: 'За работу!',
+    intro: 'Лиза, уже 27 декабря, а на полках вперемешку подарки и срочные задачи. Тут и четырёх рук едва хватит! Успеешь всё поймать?',
+    outro: 'Лиза, поздравляю! Ни одной задачи и полные руки подарков. Вот это я понимаю, идеальный конец рабочего года! Закрывай ноутбук, я поставлю чайник ❤️',
+    preview: {
+      src: new URL('./work/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза за ноутбуком пытается одновременно разобраться с делами и упаковать подарок',
+    },
+    postcard: {
+      src: new URL('./work/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Улыбающаяся Лиза держит четыре подарка',
+    },
+    icon: 'M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8C1 8 6-4 12 8c6-12 11 0 0 0Z',
+    layout: 'compact',
+    Component: lazy(() => import('./work')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

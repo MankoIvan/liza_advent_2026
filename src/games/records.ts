@@ -58,6 +58,7 @@ export const records = {
     normalize: (score, mode) => score <= (mode === 'easy' ? 1 : 10) ? score : null }),
   perfume: createRecord({ key: 'advent-record-perfume', compare: Math.max, separateModes: true,
     normalize: (score, mode) => score <= (mode === 'easy' ? 2 : 10) ? score : null }),
+  work: createRecord({ key: 'advent-record-work', compare: Math.max, separateModes: true }),
   photo: createRecord({ key: 'advent-record-photo', compare: Math.max, separateModes: true }),
   melody: createRecord({ key: 'advent-record-melody', compare: Math.max, separateModes: true,
     normalize: score => score > 0 && score <= 38 ? Math.min(score, song.pitches.length) : null }),
