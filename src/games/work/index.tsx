@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
+import { PrimaryButton } from '../../ui/PrimaryButton'
 import { Overlay } from '../boardStyles'
 import { records } from '../records'
 import { games } from '../registry'
@@ -15,7 +16,7 @@ import gift from './assets/gift.svg?raw'
 import confluence from './assets/confluence.png'
 import task from './assets/task.png'
 import { position, rules, schedule, shelves, travelTime, type Drop } from './game'
-import { Board, Field, Item, Legend, Player, Reaction, Scene, Shelf, Zone } from './styles'
+import { Board, Deflection, Field, Item, Legend, Player, Reaction, Scene, Shelf, TaskCount, Zone } from './styles'
 
 function wrapping(colors: string) {
   const svg = gift.replace('<svg ', `<svg style="${colors}" `)
@@ -30,46 +31,69 @@ const sprites = {
   purple: wrapping('--box:#9747dd;--shade:#6421a3;--lid:#c17bff'),
 }
 
-type Phase = 'ready' | 'playing' | 'paused' | 'finished'
+const replies = ['На январь!', 'Отказываюсь!', 'После праздников!', 'Я в отпуске!']
+
+type Phase = 'break' | 'ready' | 'playing' | 'paused' | 'finished'
 
 export default function Work({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
-  const { seconds, target } = rules[difficulty]
+  const { seconds, target, pace, taskLimit } = rules[difficulty]
   const [phase, setPhase] = useState<Phase>('ready')
   const [best, setBest] = useState(() => records.work.read(difficulty))
   const [attempt, setAttempt] = useState({ replay: completed, best })
   const [drops, setDrops] = useState<Drop[]>([])
   const [elapsed, setElapsed] = useState(0)
   const [lane, setLane] = useState(-1)
-  const [caught, setCaught] = useState<number[]>([])
+  const [caught, setCaught] = useState<Drop[]>([])
+  const [deflected, setDeflected] = useState<Drop[]>([])
   const start = useRef(0)
   const playing = phase === 'playing'
-  const score = caught.length
+  const score = caught.filter(drop => drop.gift).length
+  const tasks = caught.length - score
   const won = score >= target
+  const cancelled = tasks >= taskLimit || won
+  const taskScore = `${tasks} / ${target}`
+  const goal = target === 1 ? 'один подарок' : '7 подарков'
   const improved = attempt.best !== null && score > attempt.best
   const pose = shelves[lane]
 
   function play() {
-    if (phase !== 'paused') {
+    if (phase === 'ready' || phase === 'finished') {
       setAttempt({ replay: completed, best })
       setDrops(schedule(difficulty))
       setElapsed(0)
       setCaught([])
+      setDeflected([])
       setLane(-1)
     }
-    start.current = performance.now() - (phase === 'paused' ? elapsed : 0)
+    start.current = performance.now() - (phase === 'paused' || phase === 'break' ? elapsed : 0)
     setPhase('playing')
   }
 
   function advance() {
     const time = Math.min(performance.now() - start.current, seconds * 1000)
-    const hits = drops.filter(d => d.due > elapsed && d.due <= time && d.gift && d.lane === lane)
-    if (hits.length) {
-      const total = score + hits.length
-      setCaught([...caught, ...hits.map(d => d.due)])
-      setBest(records.work.save(total, difficulty).best)
-      if (!completed && !won && total >= target) onWin()
+    const hits: Drop[] = []
+    let gifts = score
+    let taskCount = tasks
+    for (const drop of drops) {
+      if (drop.due <= elapsed || drop.due > time || drop.lane !== lane) continue
+      if (!drop.gift && (taskCount >= taskLimit || gifts >= target)) {
+        setDeflected(previous => [...previous, drop])
+        continue
+      }
+      hits.push(drop)
+      if (drop.gift) {
+        gifts++
+        setBest(records.work.save(gifts, difficulty).best)
+        if (!completed && gifts === target) onWin()
+      } else if (++taskCount === taskLimit) {
+        setCaught([...caught, ...hits])
+        setElapsed(drop.due)
+        setPhase('break')
+        return false
+      }
     }
+    if (hits.length) setCaught([...caught, ...hits])
     setElapsed(time)
     if (time >= seconds * 1000) setPhase('finished')
     return time < seconds * 1000
@@ -97,7 +121,7 @@ export default function Work({ role, completed, onWin, onPostcard }: GameProps) 
 
   return <Field>
     <GameHeader title={games.work.title} scoreLabel="Подарки" score={<span data-completed={won}>{score} / {target}</span>}
-      secondary={{ label: 'Задачи', value: `0 / ${target}` }} record={best}
+      secondary={{ label: 'Задачи', value: cancelled ? <TaskCount>{taskScore}</TaskCount> : taskScore }} record={best}
       extra={{ label: 'Время', value: `${seconds - Math.floor(elapsed / 1000)} с` }}
       onPause={playing ? pause : undefined} />
     <Board>
@@ -108,12 +132,30 @@ export default function Work({ role, completed, onWin, onPostcard }: GameProps) 
           <Player key={src} src={src} alt="" $left={pose?.left}
             hidden={i !== (!pose ? 0 : pose.upper ? 1 : 2)} />)}
         {drops.map(drop => {
-          const t = elapsed - drop.due
+          const t = (elapsed - drop.due) / pace
           if (t < -travelTime(drop) || t > 1200) return null
-          const hit = caught.includes(drop.due)
+          const hit = caught.includes(drop)
+          const bounce = deflected.indexOf(drop)
+          if (bounce >= 0) {
+            const { left, upper } = shelves[drop.lane]
+            const progress = (elapsed - drop.due) / 850
+            if (progress >= 1) return null
+            return <Deflection key={drop.due} style={{
+              opacity: Math.min(1, (1 - progress) * 4),
+            }}>
+              <img src={sprites[drop.variant]} alt="" data-variant={drop.variant} style={{
+                left: left ? '33%' : '67%',
+                top: upper ? '41%' : '63%',
+                translate: `${(left ? -1 : 1) * 380 * progress}% ${progress * (640 * progress - 650)}%`,
+                rotate: `${progress * 400}deg`,
+              }} />
+              <span>{replies[bounce % replies.length]}</span>
+            </Deflection>
+          }
           if (hit && t > 450) return null
           const { rotation, sinceLanding, ...style } = position(drop, hit ? 0 : t)
           if (sinceLanding >= 0) {
+            if (!drop.gift && cancelled) return null
             const progress = sinceLanding / 700
             if (progress >= 1) return null
             return <Reaction key={drop.due} style={{
@@ -128,18 +170,26 @@ export default function Work({ role, completed, onWin, onPostcard }: GameProps) 
       {playing && shelves.map(({ label }, i) =>
         <Zone key={label} aria-label={label} aria-pressed={lane === i}
           onPointerDown={() => select(i)} onClick={event => { if (!event.detail) select(i) }} />)}
-      {!playing && <Overlay>
+      {phase === 'break' ? <Overlay role="dialog" aria-labelledby="break-title">
+        <h2 id="break-title">Лиза, ты чего?</h2>
+        <p>Уже декабрь! Хватит работать!</p>
+        <p>Задачи переносим на январь.<br />Теперь лови только подарки.</p>
+        <strong>Подарки · {score} / {target}</strong>
+        <PrimaryButton autoFocus onClick={play}>Ловить подарки</PrimaryButton>
+      </Overlay> : !playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'finished' && <>
           <h2>{resultTitle({ replay: attempt.replay, won, improved })}</h2>
-          <p>Подарков — {score}, задач — 0.<br />Декабрь же! Задачи подождут до января. {won ? 'Пора отдыхать!' : `Лови только подарки — нужно ${target}!`}</p>
+          <p>Подарков — {score}. Задачи подождут до января!<br />{won ? 'Пора отдыхать!' : `Для победы нужно поймать ${goal}.`}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={next => {
           setDifficulty(next)
           setBest(records.work.read(next))
         }} />}
         <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
-          <p>За {seconds} секунд поймай {target === 1 ? 'один подарок и одну задачу' : '7 подарков и 7 задач'}.</p>
+          {cancelled || phase === 'finished'
+            ? <p>Задачи подождут до января! Для победы поймай {goal} за {seconds} секунд.</p>
+            : <p>За {seconds} секунд поймай {goal} и {target === 1 ? 'одну задачу' : '7 задач'}.</p>}
           <Legend>
             <dt>Подарки</dt>
             <dd>
@@ -158,6 +208,6 @@ export default function Work({ role, completed, onWin, onPostcard }: GameProps) 
         </GameOverlayActions>
       </Overlay>}
     </Board>
-    {playing && <strong role="status">{won ? 'Открытка твоя!' : 'Нажми на нужную полку'}</strong>}
+    {playing && <strong role="status">{won ? 'Открытка твоя! Задачи подождут до января.' : cancelled ? 'Лови только подарки!' : 'Нажми на нужную полку'}</strong>}
   </Field>
 }

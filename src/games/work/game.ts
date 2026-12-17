@@ -2,8 +2,8 @@ import { shuffled } from '../shuffled'
 import type { GameDifficulty } from '../types'
 
 export const rules = {
-  normal: { seconds: 30, target: 7 },
-  easy: { seconds: 5, target: 1 },
+  normal: { seconds: 40, target: 7, taskLimit: 2, pace: 4 / 3 },
+  easy: { seconds: 5, target: 1, taskLimit: 1, pace: 1 },
 }
 
 export const shelves = [
@@ -22,10 +22,11 @@ export function schedule(mode: GameDifficulty): Drop[] {
   const reactions = shuffled(['Блин!', 'Ой!', 'Упс!', 'Ай!', 'Эх!', 'Ой-ой!'])
   const colors = shuffled<Color>(['red', 'green', 'purple'])
   let nextColor = 0
+  const { pace } = rules[mode]
   const first = mode === 'easy' ? 1700 : 2000
   // Leave time for the last item to land before the easy round ends.
   const interval = mode === 'easy' ? 850 : 1000
-  for (let due = first; due < rules[mode].seconds * 1000; due += 4 * interval) {
+  for (let group = 0; group < (mode === 'easy' ? 1 : 7); group++) {
     const items = shuffled<Item>([
       { gift: true, variant: colors[nextColor++ % colors.length] },
       { gift: true, variant: colors[nextColor++ % colors.length] },
@@ -33,7 +34,8 @@ export function schedule(mode: GameDifficulty): Drop[] {
       { gift: false, variant: 'confluence' },
     ])
     shuffled([0, 1, 2, 3]).forEach((lane, i) => {
-      drops.push({ lane, ...items[i], due: due + i * interval, reaction: reactions[drops.length % reactions.length] })
+      const due = Math.round((first + drops.length * interval) * pace)
+      drops.push({ lane, ...items[i], due, reaction: reactions[drops.length % reactions.length] })
     })
   }
   return drops

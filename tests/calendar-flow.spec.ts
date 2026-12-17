@@ -104,7 +104,7 @@ test('старая локальная победа сразу открывает
   await expect(page).toHaveURL(/#postcard-2$/)
   const dialog = page.getByRole('dialog', { name: games.work.title })
   await expect(dialog.getByText(games.work.outro)).toBeVisible()
-  const hint = dialog.getByText('Посмотри под пледом на кресле.')
+  const hint = dialog.getByText('Твой подарок надёжно спрятан в медвежьей берлоге.')
   const spoiler = dialog.getByRole('button', { name: 'Показать подсказку к подарку' })
   await expect(hint).toBeHidden()
   await expect(spoiler).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')

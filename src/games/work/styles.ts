@@ -107,3 +107,34 @@ export const Legend = styled.dl`
   dd { display: flex; gap: 8px; margin: 0; }
   img { width: 28px; height: 28px; object-fit: cover; }
 `
+
+export const TaskCount = styled.s`
+  color: #dec8a4;
+  text-decoration: line-through 3px #ff7666;
+`
+
+export const Deflection = styled.div`
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  img {
+    position: absolute;
+    width: 11%;
+    height: 11%;
+    margin: -5.5%;
+    object-fit: cover;
+    @media (prefers-reduced-motion: reduce) { display: none; }
+  }
+  span {
+    position: absolute;
+    top: 4%;
+    white-space: nowrap;
+    color: #fff3bd;
+    font: bold clamp(16px, 4.5vw, 22px) Georgia, serif;
+    background: #204535;
+    border: 1px solid #ffdc8c;
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
+`
