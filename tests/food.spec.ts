@@ -10,9 +10,9 @@ test('девять любимых блюд дают очки, три нелюб�
   }
 })
 
-test('на третьем дне работают управление, пауза, открытие открытки и возврат в партию', async ({ page }) => {
+test('в «Кууушать» работают управление, пауза, открытие открытки и возврат в партию', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => .5 })
-  await page.goto('?password=test-user&day=3#game-3')
+  await page.goto('?password=test-user&day=11#game-11')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -50,7 +50,7 @@ test('на третьем дне работают управление, пауз
 for (const role of ['admin', 'user']) {
   test(`нелюбимые блюда заканчивают партию после потери всех жизней (${role})`, async ({ page }) => {
     const lives = role === 'admin' ? 1 : 3
-    await page.goto(`?password=test-${role}&day=3#game-3`)
+    await page.goto(`?password=test-${role}&day=11#game-11`)
     await page.getByRole('button', { name: 'К календарю' }).click()
     await page.getByRole('button', { name: 'Понятно' }).click()
     await page.clock.install()
@@ -80,10 +80,10 @@ for (const role of ['admin', 'user']) {
 test('повторная партия скрывает цель и ненадолго отмечает новый рекорд', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => .5
-    localStorage.setItem('advent-preview-day-3', 'won')
+    localStorage.setItem('advent-preview-day-11', 'won')
     localStorage.setItem('advent-record-food', '150')
   })
-  await page.goto('?password=test-user&day=3#game-3')
+  await page.goto('?password=test-user&day=11#game-11')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await expect(page.getByLabel('Очки')).toHaveText('✓ 0')
   await expect(page.getByText(/150 очков/)).toHaveCount(0)
@@ -98,7 +98,7 @@ test('повторная партия скрывает цель и ненадо�
 
 test('администратору хватает одного любимого блюда для победы', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => .5 })
-  await page.goto('?password=test-admin#game-3')
+  await page.goto('?password=test-admin#game-11')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByLabel('Очки')).toHaveText('0 / 10')
