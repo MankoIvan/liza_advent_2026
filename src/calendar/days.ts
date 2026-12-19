@@ -32,7 +32,11 @@ export const days = {
     window: { desktop: [56, 52], mobile: [49, 54] },
     postcard: { description: 'Лиза, сегодня идем в кино, но в этот раз волшебной палочкой взмахнут прямо перед экраном…' },
   },
-  4: { game: 'fifteen', window: { desktop: [66, 22], mobile: [70, 21] }, postcard },
+  4: {
+    game: 'perfume',
+    window: { desktop: [66, 22], mobile: [70, 21] },
+    postcard: { description: 'А теперь загляни туда, где стоят твои любимые баночки. Кажется, в их компании появился маленький сюрприз ✨' },
+  },
   5: {
     game: 'cities',
     window: { desktop: [9, 52], mobile: [17, 49] },
@@ -41,7 +45,7 @@ export const days = {
   6: { game: 'melody', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
   7: { game: 'tree', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },
   8: { game: 'chandelier', window: { desktop: [44, 78], mobile: [43, 81] }, postcard },
-  9: { game: 'perfume', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
+  9: { game: 'fifteen', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
   10: { game: 'photo', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
   11: { game: 'food', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
   12: { game: 'unavailable', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },

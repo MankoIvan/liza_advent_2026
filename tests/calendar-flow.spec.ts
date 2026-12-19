@@ -49,7 +49,7 @@ test('администратор видит иконки игр до побед�
   await expect(room.getByRole('button', { name: /24 декабря/ }).locator('svg path')).toHaveAttribute('d', games.chandelier.icon)
   await expect(room.getByRole('button', { name: /17 декабря/ }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
   await page.getByRole('button', { name: 'Список дней' }).click()
-  await expect(page.getByRole('button', { name: 'Играть, день 9', exact: true }).locator('svg path')).toHaveAttribute('d', games.perfume.icon)
+  await expect(page.getByRole('button', { name: 'Играть, день 4', exact: true }).locator('svg path')).toHaveAttribute('d', games.perfume.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 10', exact: true }).locator('svg path')).toHaveAttribute('d', games.photo.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', games.work.icon)
   const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 12', exact: true })

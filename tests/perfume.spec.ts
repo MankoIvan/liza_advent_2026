@@ -34,7 +34,7 @@ async function round(page: Page, count: number, correct: number) {
 
 test('Рахат лукум — шести ответов мало, семь открывают открытку', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('?password=test-user&day=9#day-9')
+  await page.goto('?password=test-user&day=4#day-4')
   await page.getByText('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /perfume\/assets\/preview.jpg/)
   await page.getByRole('button', { name: 'Играть', exact: true }).click()
@@ -53,7 +53,7 @@ test('Рахат лукум — шести ответов мало, семь о�
 })
 
 test('Рахат лукум — два постоянных вопроса и отдельный рекорд', async ({ page }) => {
-  await page.goto('?password=test-admin#game-9')
+  await page.goto('?password=test-admin#game-4')
   await page.getByText('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').click()

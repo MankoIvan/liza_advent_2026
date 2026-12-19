@@ -15,10 +15,10 @@ test('фишки не переходят через край ряда и не х
 
 test.use({ hasTouch: true })
 
-test('пятнашки — свайп, пауза, победа и открытка четвёртого дня', async ({ page }) => {
+test('пятнашки — свайп, пауза, победа и открытка девятого дня', async ({ page }) => {
   // Always choose the first legal shuffle move for a reproducible solution.
   await page.addInitScript(() => { Math.random = () => 0 })
-  await page.goto('?password=test-user&day=4#day-4')
+  await page.goto('?password=test-user&day=9#day-9')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /fifteen\/assets\/preview.jpg/)
@@ -61,7 +61,7 @@ test('пятнашки — свайп, пауза, победа и открыт�
 })
 
 test('администратор собирает пятнашки за один ход и при повторной игре', async ({ page }) => {
-  await page.goto('?password=test-admin#game-4')
+  await page.goto('?password=test-admin#game-9')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   for (const name of ['Начать игру', 'Сыграть ещё']) {
@@ -75,7 +75,7 @@ test('администратор собирает пятнашки за один
 
 test('в пятнашках администратор может выбрать полное перемешивание до старта', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0 })
-  await page.goto('?password=test-admin#game-4')
+  await page.goto('?password=test-admin#game-9')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const mode = page.getByRole('checkbox', { name: 'Легкий режим' })
@@ -91,7 +91,7 @@ test('в пятнашках администратор может выбрать
 
 test('цельная картинка открывается до появления кнопок результата', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('?password=test-admin#game-4')
+  await page.goto('?password=test-admin#game-9')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
