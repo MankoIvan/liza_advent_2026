@@ -52,7 +52,7 @@ test('администратор видит иконки игр до побед�
   await expect(page.getByRole('button', { name: 'Играть, день 4', exact: true }).locator('svg path')).toHaveAttribute('d', games.perfume.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 10', exact: true }).locator('svg path')).toHaveAttribute('d', games.photo.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', games.work.icon)
-  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 12', exact: true })
+  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 13', exact: true })
   await expect(unavailable).toBeDisabled()
   await expect(unavailable.locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
   const play = page.getByRole('button', { name: 'Играть, день 1', exact: true })
@@ -74,7 +74,7 @@ test('Лиза видит иконки пройденных игр в списк
   await expect(page.getByText(/^(Не )?пройден$/i)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Играть ещё в «Змейка», день 1', exact: true }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
   await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
-  await expect(page.getByRole('button', { name: 'Игра пока недоступна, день 12', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+  await expect(page.getByRole('button', { name: 'Игра пока недоступна, день 13', exact: true }).locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
   await page.getByRole('button', { name: 'В гостиную' }).click()
   const day = page.getByRole('button', { name: '17 декабря, игра пройдена' })
   await expect(day.locator('svg path')).toHaveAttribute('d', games.snake.icon)
@@ -238,12 +238,12 @@ test('открытка сохраняет плитку, выход в гости
 })
 
 test('день без игры показывает заглушку и сохраняет доступ админа к открытке', async ({ page }) => {
-  await enter(page, 'admin', '#game-12')
+  await enter(page, 'admin', '#game-13')
   await expect(page.getByRole('heading', { name: 'Игра пока недоступна' })).toBeVisible()
-  await page.evaluate(() => { location.hash = 'day-12' })
+  await page.evaluate(() => { location.hash = 'day-13' })
   await expect(page.getByRole('button', { name: 'Игра недоступна' })).toBeDisabled()
   await page.getByRole('button', { name: 'Открыть открытку' }).click()
-  await expect(page).toHaveURL(/#postcard-12$/)
+  await expect(page).toHaveURL(/#postcard-13$/)
 })
 
 test('поле Memory Tiles помещается на экране в четыре столбца и шесть рядов', async ({ page }) => {
@@ -268,6 +268,7 @@ for (const { day, label, easy, normal } of [
   { day: 1, label: 'Очки', easy: '0 / 10', normal: '0 / 100' },
   { day: 2, label: 'Подарки', easy: '0 / 1', normal: '0 / 7' },
   { day: 3, label: 'Пары', easy: '0 / 2', normal: '0 / 12' },
+  { day: 12, label: 'Очки', easy: '0 / 20', normal: '0 / 200' },
   { day: 11, label: 'Очки', easy: '0 / 10', normal: '0 / 150' },
   { day: 5, label: 'Вопрос', easy: '1 из 1', normal: '1 из 10' },
 ]) {

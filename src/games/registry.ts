@@ -197,6 +197,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./work')),
   },
+  dreams: {
+    title: 'Сладких снов',
+    intro: 'Лиза, говорят, чтобы уснуть, надо считать овечек. А давай сегодня поменяемся с ними местами? Ты прыгай по их пушистым спинкам до самых звёзд, а они пусть считают!',
+    outro: '«Один прыжок, второй, тре-е-е…» Лиза, ты добралась до звёзд, а овечки так и не досчитали до трёх. Уснули! Сладких снов, любимая ❤️',
+    preview: {
+      src: new URL('./dreams/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза зевает у кровати в свете настольной лампы',
+    },
+    postcard: {
+      src: new URL('./dreams/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза сладко спит под красным клетчатым одеялом',
+    },
+    icon: 'M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12ZM17 2v8m-4-4h8',
+    layout: 'compact',
+    Component: lazy(() => import('./dreams')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

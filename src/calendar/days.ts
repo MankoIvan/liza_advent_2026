@@ -48,7 +48,7 @@ export const days = {
   9: { game: 'fifteen', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
   10: { game: 'photo', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
   11: { game: 'food', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
-  12: { game: 'unavailable', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
+  12: { game: 'dreams', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'unavailable', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
   14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
   15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
