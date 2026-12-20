@@ -12,7 +12,7 @@ test('девять любимых блюд дают очки, три нелюб�
 
 test('в «Кууушать» работают управление, пауза, открытие открытки и возврат в партию', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => .5 })
-  await page.goto('?password=test-user&day=11#game-11')
+  await page.goto('?password=test-user&day=5#game-5')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -50,7 +50,7 @@ test('в «Кууушать» работают управление, пауза,
 for (const role of ['admin', 'user']) {
   test(`нелюбимые блюда заканчивают партию после потери всех жизней (${role})`, async ({ page }) => {
     const lives = role === 'admin' ? 1 : 3
-    await page.goto(`?password=test-${role}&day=11#game-11`)
+    await page.goto(`?password=test-${role}&day=5#game-5`)
     await page.getByRole('button', { name: 'К календарю' }).click()
     await page.getByRole('button', { name: 'Понятно' }).click()
     await page.clock.install()
@@ -80,10 +80,10 @@ for (const role of ['admin', 'user']) {
 test('повторная партия скрывает цель и ненадолго отмечает новый рекорд', async ({ page }) => {
   await page.addInitScript(() => {
     Math.random = () => .5
-    localStorage.setItem('advent-preview-day-11', 'won')
+    localStorage.setItem('advent-preview-day-5', 'won')
     localStorage.setItem('advent-record-food', '150')
   })
-  await page.goto('?password=test-user&day=11#game-11')
+  await page.goto('?password=test-user&day=5#game-5')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await expect(page.getByLabel('Очки')).toHaveText('✓ 0')
   await expect(page.getByText(/150 очков/)).toHaveCount(0)
@@ -98,7 +98,7 @@ test('повторная партия скрывает цель и ненадо�
 
 test('администратору хватает одного любимого блюда для победы', async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => .5 })
-  await page.goto('?password=test-admin#game-11')
+  await page.goto('?password=test-admin#game-5')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByLabel('Очки')).toHaveText('0 / 10')
@@ -108,4 +108,23 @@ test('администратору хватает одного любимого 
   await page.clock.runFor(2800)
   await expect(page.getByLabel('Очки')).toHaveText('✓ 10')
   await expect(page.getByText('Открытка твоя!')).toBeVisible()
+})
+
+test('подсказка пятого дня меняется в 7:00 по Москве и остаётся на следующий день', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-21T03:59:00Z') })
+  await page.clock.pauseAt(new Date('2026-12-21T03:59:59Z'))
+  await page.addInitScript(() => {
+    localStorage.setItem('advent-preview-day-5', 'won')
+  })
+  await page.goto('?password=test-user&day=5#postcard-5')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Показать подсказку к подарку' }).click()
+  await expect(page.getByText('Подсказка появится после 7:00')).toBeVisible()
+  await expect(page.getByText(/ланчбокс/)).toHaveCount(0)
+  await page.clock.fastForward(1000)
+  await expect(page.getByText(/ланчбокс на работу/)).toBeVisible()
+  await page.clock.fastForward(24 * 60 * 60 * 1000)
+  await page.reload()
+  await page.getByRole('button', { name: 'Показать подсказку к подарку' }).click()
+  await expect(page.getByText(/ланчбокс на работу/)).toBeVisible()
 })

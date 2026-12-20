@@ -4,6 +4,7 @@ export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 
 
 export type PostcardContent = {
   description: string
+  revealAt?: number
 }
 
 type DayConfig = {
@@ -38,16 +39,23 @@ export const days = {
     postcard: { description: 'А теперь загляни туда, где стоят твои любимые баночки. Кажется, в их компании появился маленький сюрприз ✨' },
   },
   5: {
-    game: 'cities',
+    game: 'food',
     window: { desktop: [9, 52], mobile: [17, 49] },
-    postcard: { description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
+    postcard: {
+      revealAt: Date.parse('2026-12-21T07:00:00+03:00'),
+      description: 'Лиза, меня мы уже накормили, так что я и тебе собрал ланчбокс на работу. Не забудь взять его с собой ❤️',
+    },
   },
   6: { game: 'melody', window: { desktop: [36, 23], mobile: [41, 19] }, postcard },
   7: { game: 'tree', window: { desktop: [23, 69], mobile: [22, 70] }, postcard },
   8: { game: 'chandelier', window: { desktop: [44, 78], mobile: [43, 81] }, postcard },
   9: { game: 'fifteen', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
   10: { game: 'photo', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
-  11: { game: 'food', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
+  11: {
+    game: 'cities',
+    window: { desktop: [90, 70], mobile: [86, 86] },
+    postcard: { description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
+  },
   12: { game: 'dreams', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'unavailable', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
   14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
