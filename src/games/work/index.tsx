@@ -3,7 +3,7 @@ import { EasyModeToggle } from '../../components/EasyModeToggle'
 import { GameHeader } from '../../components/GameHeader'
 import { GameOverlayActions } from '../../components/GameOverlayActions'
 import { PrimaryButton } from '../../ui/PrimaryButton'
-import { Overlay } from '../boardStyles'
+import { Overlay, Reaction } from '../boardStyles'
 import { records } from '../records'
 import { games } from '../registry'
 import { resultTitle } from '../resultTitle'
@@ -16,7 +16,7 @@ import gift from './assets/gift.svg?raw'
 import confluence from './assets/confluence.png'
 import task from './assets/task.png'
 import { position, rules, schedule, shelves, travelTime, type Drop } from './game'
-import { Board, Deflection, Field, Item, Legend, Player, Reaction, Scene, Shelf, TaskCount, Zone } from './styles'
+import { Board, Deflection, Field, Item, Legend, Player, Scene, Shelf, TaskCount, Zone } from './styles'
 
 function wrapping(colors: string) {
   const svg = gift.replace('<svg ', `<svg style="${colors}" `)

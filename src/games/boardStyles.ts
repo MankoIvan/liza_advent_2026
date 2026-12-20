@@ -30,3 +30,14 @@ export const Overlay = styled.section`
   button:first-of-type { background: var(--gold); color: var(--ink); }
   button:disabled { opacity: .6; }
 `
+
+export const Reaction = styled.strong`
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  font: italic 900 clamp(24px, 6vw, 34px)/1.1 Georgia, serif;
+  color: #dc1616;
+  -webkit-text-stroke: 3px #fff2cc;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 4px #431100;
+  @media (prefers-reduced-motion: reduce) { translate: none !important; }
+`

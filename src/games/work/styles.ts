@@ -79,17 +79,6 @@ export const Item = styled.div<{ $hit: boolean }>`
   img[data-variant="jira"] { width: 164%; max-width: none; }
 `
 
-export const Reaction = styled.strong`
-  position: absolute;
-  transform: translate(-50%, -50%) rotate(-8deg);
-  font: italic 900 clamp(24px, 6vw, 34px)/1.1 Georgia, serif;
-  color: #dc1616;
-  -webkit-text-stroke: 3px #fff2cc;
-  paint-order: stroke fill;
-  text-shadow: 0 3px 4px #431100;
-  @media (prefers-reduced-motion: reduce) { translate: none !important; }
-`
-
 export const Zone = styled.button`
   position: relative;
   background: transparent;

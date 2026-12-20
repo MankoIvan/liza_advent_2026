@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { advance, createRound, sheepX, springHeight } from '../src/games/dreams/game'
 
+test('после достижения дробной координаты Лиза перестаёт поворачиваться', () => {
+  const round = createRound('normal')
+  const input = { direction: 0, destination: 180.1 }
+  advance(round, input, round.crouch)
+  advance(round, input, 1 / 120)
+  advance(round, input, 1 / 120)
+  expect(round.x).toBe(input.destination)
+  expect(round.facing).toBe(0)
+})
+
 test('до следующей овечки можно добраться обычным прыжком или с пружинки', () => {
   const round = createRound('normal')
   for (let i = 0; i < 100; i++) {

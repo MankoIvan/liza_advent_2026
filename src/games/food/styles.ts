@@ -1,4 +1,17 @@
 import styled from 'styled-components'
+import { Reaction } from '../boardStyles'
+import { catchY } from './game'
+
+export const Heart = styled.span`
+  display: inline-block;
+  -webkit-text-stroke: 1px currentColor;
+  &[data-fill='empty'] { -webkit-text-fill-color: transparent; }
+  &[data-fill='half'] {
+    background: linear-gradient(to right, currentColor 50%, transparent 50%);
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+`
 
 export const Board = styled.div`
   position: relative;
@@ -13,11 +26,20 @@ export const Board = styled.div`
     repeating-linear-gradient(90deg, #ffedcd 0 10%, #f9e3be 10% 20%);
   touch-action: none;
   user-select: none;
+  &::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: ${catchY}%;
+    border-top: 1px dashed #80432199;
+    pointer-events: none;
+  }
   > img { position: absolute; object-fit: contain; pointer-events: none; }
 `
 
 export const Dish = styled.img`
   &[data-bad='true'] { filter: drop-shadow(0 0 3px #f21b29) drop-shadow(0 0 7px #ed1726); }
+  object-position: center bottom;
   width: 13%;
   height: 10%;
   transform: translate(-50%, -50%);
@@ -28,6 +50,12 @@ export const Character = styled.img`
   height: 26%;
   width: 19%;
   object-position: center bottom;
+`
+
+export const Reply = styled(Reaction)`
+  top: 91%;
+  white-space: nowrap;
+  pointer-events: none;
 `
 
 export const Notice = styled.strong`

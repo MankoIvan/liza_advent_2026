@@ -7,6 +7,7 @@ import { records } from '../records'
 import { games } from '../registry'
 import { resultTitle } from '../resultTitle'
 import type { GameDifficulty, GameProps } from '../types'
+import { hasHorizontalMovement } from '../pointer'
 import { useGamePause } from '../useGamePause'
 import flock from './assets/flock.png'
 import curls from './assets/curls.png'
@@ -102,8 +103,8 @@ function Milestone({ round }: { round: Round }) {
   </g>
 }
 
-function Scene({ round, ready }: { round: Round; ready: boolean }) {
-  const { facing, size, x, y } = round
+function Scene({ round, ready, facing }: { round: Round; ready: boolean; facing: number }) {
+  const { size, x, y } = round
   const pose = ready ? 'stand' : round.crouch > 0 ? 'crouch' : facing ? 'side' : 'jump'
   const [src, viewBox, h] = poses[pose]
   const squash = ready || reducedMotion.matches ? 0 : compression(round)
@@ -147,6 +148,8 @@ export default function Dreams({ role, completed, onWin, onPostcard }: GameProps
   const [round, setRound] = useState(() => createRound(mode))
   const [best, setBest] = useState(() => records.dreams.read(mode))
   const [attempt, setAttempt] = useState({ replay: completed, best })
+  const [pointerFacing, setPointerFacing] = useState<number | null>(null)
+  const lastPointerX = useRef(0)
   const steering = useRef<Steering>({ direction: 0, destination: null })
   const playing = phase === 'playing'
   const target = targets[mode]
@@ -158,6 +161,7 @@ export default function Dreams({ role, completed, onWin, onPostcard }: GameProps
       setAttempt({ replay: completed, best })
       setRound(createRound(mode))
     }
+    setPointerFacing(0)
     setPhase('playing')
   }
 
@@ -188,6 +192,7 @@ export default function Dreams({ role, completed, onWin, onPostcard }: GameProps
       if (!dir) return
       event.preventDefault()
       if (event.type === 'keydown') {
+        setPointerFacing(null)
         input.destination = null
         input.direction = dir
       } else if (input.direction === dir) input.direction = 0
@@ -217,14 +222,19 @@ export default function Dreams({ role, completed, onWin, onPostcard }: GameProps
     if (event.type === 'pointerdown') board.setPointerCapture(event.pointerId)
     if (!board.hasPointerCapture(event.pointerId)) return
     const rect = board.getBoundingClientRect()
+    const previousX = event.type === 'pointerdown' ? rect.left + round.x * rect.width / width : lastPointerX.current
+    const moved = hasHorizontalMovement(previousX, event.clientX)
+    if (event.type === 'pointermove' && !moved) return
+    setPointerFacing(moved ? Math.sign(event.clientX - previousX) : 0)
+    lastPointerX.current = event.clientX
     steering.current.destination = Math.min(width - 1, Math.max(0, (event.clientX - rect.left) * width / rect.width))
   }
 
   return <Stage>
     <GameHeader title={games.dreams.title} score={`${round.score} / ${target}`} record={best}
       onPause={playing ? pause : undefined} />
-    <Board onPointerDown={aim} onPointerMove={aim}>
-      <Scene round={round} ready={phase === 'ready'} />
+    <Board onPointerDown={aim} onPointerMove={aim} onLostPointerCapture={event => { if (event.isPrimary) setPointerFacing(0) }}>
+      <Scene round={round} ready={phase === 'ready'} facing={pointerFacing ?? round.facing} />
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'finished' && <>

@@ -114,7 +114,9 @@ export function advance(round: Round, steering: Steering, dt: number) {
   const dx = steering.destination === null ? steering.direction * speed
     : Math.max(-speed, Math.min(speed, steering.destination - round.x))
   round.facing = Math.sign(dx)
-  round.x = (round.x + dx + width) % width
+  round.x += dx
+  if (round.x < 0) round.x += width
+  else if (round.x >= width) round.x -= width
 
   const before = round.y
   round.y += round.vy * dt - 666 * dt * dt

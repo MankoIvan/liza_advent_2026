@@ -1,13 +1,73 @@
 import { expect, test } from '@playwright/test'
-import { advance, dishes, newRound } from '../src/games/food/game'
+import { advance, dishes, newRound, replyDuration } from '../src/games/food/game'
 
-test('девять любимых блюд дают очки, три нелюбимых снимают жизнь, пропуск безопасен', () => {
+test('пропуск любимого блюда стоит полсердечка один раз, нелюбимого — ничего', () => {
   for (const [kind, [name]] of dishes.entries()) {
     const bad = ['fish', 'zucchini', 'tom-yum'].includes(name)
     const round = { ...newRound(3), drops: [{ id: 1, kind, x: 50, y: 75 }] }
     expect(advance(round, 50, 50)).toMatchObject({ score: bad ? 0 : 10, lives: bad ? 2 : 3, sad: bad ? 700 : 0 })
-    expect(advance(round, 50, 10)).toMatchObject({ score: 0, lives: 3 })
+    const missed = advance(round, 50, 10)
+    expect(missed).toMatchObject({ score: 0, lives: 3, sad: 0, replyLeft: 0 })
+    const falling = advance(missed, 460, 50)
+    expect(falling).toMatchObject({ score: 0, lives: 3, sad: 0, replyLeft: 0 })
+    const landed = advance(falling, 10, 50)
+    expect(landed).toMatchObject({
+      score: 0, lives: bad ? 3 : 2.5, sad: bad ? 0 : 700,
+      misses: bad ? 0 : 1, replyLeft: bad ? 0 : replyDuration,
+    })
+    expect(advance(landed, 50, 50).lives).toBe(landed.lives)
   }
+})
+
+test('нелюбимое блюдо снимает последние полсердечка без отрицательных жизней', () => {
+  const round = { ...newRound(.5), drops: [{ id: 1, kind: 9, x: 50, y: 75 }] }
+  expect(advance(round, 50, 50).lives).toBe(0)
+})
+
+test('скорость растёт с очками до прибавки в 25%', () => {
+  const distance = (score: number) => advance({
+    ...newRound(3), score, drops: [{ id: 1, kind: 0, x: 50, y: 0 }],
+  }, 50, 50).drops[0].y
+  expect(distance(0)).toBeCloseTo(1.65)
+  expect(distance(10)).toBeCloseTo(distance(0) * 1.01)
+  expect(distance(150)).toBeCloseTo(distance(0) * 1.15)
+  expect(distance(250)).toBeCloseTo(distance(0) * 1.25)
+  expect(distance(1000)).toBe(distance(250))
+})
+
+test('два пропуска в лёгком режиме заканчивают игру, пауза сохраняет половинку', async ({ page }) => {
+  await page.addInitScript(() => { Math.random = () => .1 })
+  await page.goto('?password=test-admin#game-5')
+  await page.getByRole('button', { name: 'К календарю' }).click()
+  await page.getByRole('button', { name: 'Понятно' }).click()
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 1500))
+  await page.getByRole('button', { name: 'Начать игру' }).dispatchEvent('click')
+  await page.clock.runFor(2300)
+  const dish = page.getByAltText('Паста').first()
+  await expect(dish).toHaveCSS('opacity', '1')
+  await page.clock.runFor(400)
+  await expect(dish).toHaveCSS('opacity', '0.7')
+  const hero = page.getByAltText('Персонаж')
+  await expect(page.getByLabel('Жизни: 1')).toBeVisible()
+  await expect(hero).toHaveAttribute('src', /idle.png/)
+  await expect(page.getByText('Ой-ой!')).toHaveCount(0)
+  await page.clock.runFor(350)
+  await expect(hero).toHaveAttribute('src', /sad.png/)
+  await expect(page.getByText('Ой-ой!')).toHaveCSS('color', 'rgb(220, 22, 22)')
+  const half = page.getByLabel('Жизни: 0,5')
+  await expect(half.locator('[data-fill="half"]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await page.clock.runFor(2000)
+  await expect(half.locator('[data-fill="half"]')).toBeVisible()
+  await page.getByRole('button', { name: 'Продолжить' }).dispatchEvent('click')
+  await expect(page.getByText('Ой-ой!')).toBeVisible()
+  await page.clock.runFor(1000)
+  await expect(page.getByText('Мой обед!')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Игра окончена' })).toHaveCount(0)
+  await page.clock.runFor(replyDuration)
+  await expect(page.getByLabel('Жизни: 0').locator('[data-fill="empty"]')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Игра окончена' })).toBeVisible()
 })
 
 test('в «Кууушать» работают управление, пауза, открытие открытки и возврат в партию', async ({ page }) => {
@@ -68,12 +128,12 @@ for (const role of ['admin', 'user']) {
     await page.clock.runFor(1800 + (lives - 1) * 1050)
     await expect(page.getByLabel('Жизни: 1')).toBeVisible()
     await page.clock.runFor(400)
-    await expect(page.getByLabel('Жизни: 0')).toHaveText('♡'.repeat(lives))
+    await expect(page.getByLabel('Жизни: 0').locator('[data-fill="empty"]')).toHaveCount(lives)
     await expect(page.getByAltText('Сытый и довольный после обеда')).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Игра окончена' })).toBeVisible()
     await page.getByRole('button', { name: 'Сыграть ещё' }).dispatchEvent('click')
     await expect(page.getByAltText('Персонаж')).toBeVisible()
-    await expect(page.getByLabel(`Жизни: ${lives}`)).toHaveText('♥'.repeat(lives))
+    await expect(page.getByLabel(`Жизни: ${lives}`).locator('[data-fill="full"]')).toHaveCount(lives)
   })
 }
 
