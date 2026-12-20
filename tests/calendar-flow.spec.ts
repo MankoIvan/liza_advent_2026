@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { dayNumbers, days } from '../src/calendar/days'
 import { games } from '../src/games/registry'
 
 async function enter(page: Page, role: 'admin' | 'user', hash: string, day = 3) {
@@ -264,14 +265,17 @@ test('поле Memory Tiles помещается на экране в четыр
   }
 })
 
-for (const { day, label, easy, normal } of [
-  { day: 1, label: 'Очки', easy: '0 / 10', normal: '0 / 100' },
-  { day: 2, label: 'Подарки', easy: '0 / 1', normal: '0 / 7' },
-  { day: 3, label: 'Пары', easy: '0 / 2', normal: '0 / 12' },
-  { day: 12, label: 'Очки', easy: '0 / 20', normal: '0 / 200' },
-  { day: 11, label: 'Очки', easy: '0 / 10', normal: '0 / 150' },
-  { day: 5, label: 'Вопрос', easy: '1 из 1', normal: '1 из 10' },
+for (const { game, label, easy, normal } of [
+  { game: 'snake', label: 'Очки', easy: '0 / 10', normal: '0 / 100' },
+  { game: 'work', label: 'Подарки', easy: '0 / 1', normal: '0 / 7' },
+  { game: 'memory', label: 'Пары', easy: '0 / 2', normal: '0 / 12' },
+  { game: 'dreams', label: 'Очки', easy: '0 / 20', normal: '0 / 200' },
+  { game: 'food', label: 'Очки', easy: '0 / 10', normal: '0 / 150' },
+  { game: 'cities', label: 'Вопрос', easy: '1 из 1', normal: '1 из 10' },
 ]) {
+  const day = dayNumbers.find(number => days[number].game === game)
+  if (!day) throw new Error(`Игра ${game} отсутствует в календаре`)
+
   test(`администратор меняет сложность только перед стартом, день ${day}`, async ({ page }) => {
     await page.goto(`?password=test-admin#game-${day}`)
     await page.getByRole('button', { name: 'К календарю' }).click()
@@ -285,7 +289,7 @@ for (const { day, label, easy, normal } of [
     await page.getByRole('button', { name: 'Начать игру' }).click()
     await expect(mode).toHaveCount(0)
     await expect(score).toHaveText(normal)
-    if (day === 11) await expect(page.getByLabel('Жизни: 3')).toBeVisible()
+    if (game === 'food') await expect(page.getByLabel('Жизни: 3')).toBeVisible()
     await page.getByRole('button', { name: 'Пауза', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Продолжить' })).toBeVisible()
     await expect(mode).toHaveCount(0)
