@@ -110,21 +110,13 @@ test('администратору хватает одного любимого 
   await expect(page.getByText('Открытка твоя!')).toBeVisible()
 })
 
-test('подсказка пятого дня меняется в 7:00 по Москве и остаётся на следующий день', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-12-21T03:59:00Z') })
-  await page.clock.pauseAt(new Date('2026-12-21T03:59:59Z'))
+test('подсказка пятого дня доступна сразу после победы даже ночью', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-21T00:01:00+03:00'))
   await page.addInitScript(() => {
     localStorage.setItem('advent-preview-day-5', 'won')
   })
   await page.goto('?password=test-user&day=5#postcard-5')
   await page.getByRole('button', { name: 'К календарю' }).click()
-  await page.getByRole('button', { name: 'Показать подсказку к подарку' }).click()
-  await expect(page.getByText('Подсказка появится после 7:00')).toBeVisible()
-  await expect(page.getByText(/ланчбокс/)).toHaveCount(0)
-  await page.clock.fastForward(1000)
-  await expect(page.getByText(/ланчбокс на работу/)).toBeVisible()
-  await page.clock.fastForward(24 * 60 * 60 * 1000)
-  await page.reload()
   await page.getByRole('button', { name: 'Показать подсказку к подарку' }).click()
   await expect(page.getByText(/ланчбокс на работу/)).toBeVisible()
 })

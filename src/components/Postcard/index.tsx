@@ -4,19 +4,9 @@ import { games, type GameId, type Illustration } from '../../games/registry'
 import PostcardMusic from '../../games/melody/PostcardMusic'
 import * as S from './styles'
 
-export function Postcard({ description, revealAt, game }: PostcardContent & { game: GameId }) {
+export function Postcard({ description, game }: PostcardContent & { game: GameId }) {
   const { title, postcard: illustration, outro } = games[game]
-  const [now, setNow] = useState(Date.now)
-  const waiting = revealAt !== undefined && now < revealAt
-
-  useEffect(() => {
-    if (!waiting) return
-    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(revealAt - Date.now(), 86_400_000))
-    return () => window.clearTimeout(timer)
-  }, [waiting, revealAt, now])
-
-  const hint = waiting ? 'Подсказка появится после 7:00 ☀️' : description
-  return <PostcardView title={title} illustration={illustration} outro={outro} description={hint} music={game === 'melody'} />
+  return <PostcardView title={title} illustration={illustration} outro={outro} description={description} music={game === 'melody'} />
 }
 
 type ViewProps = PostcardContent & {

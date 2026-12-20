@@ -4,7 +4,6 @@ export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 
 
 export type PostcardContent = {
   description: string
-  revealAt?: number
 }
 
 type DayConfig = {
@@ -42,7 +41,6 @@ export const days = {
     game: 'food',
     window: { desktop: [9, 52], mobile: [17, 49] },
     postcard: {
-      revealAt: Date.parse('2026-12-21T07:00:00+03:00'),
       description: 'Лиза, меня мы уже накормили, так что я и тебе собрал ланчбокс на работу. Не забудь взять его с собой ❤️',
     },
   },
