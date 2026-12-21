@@ -14,7 +14,7 @@ test('в мелодии 27 нот с ритмом и сбалансирован�
 
 test('десятый раунд открывает музыкальную открытку, ошибка завершает попытку', async ({ page }) => {
   test.setTimeout(100_000)
-  await page.goto('?password=test-user&day=6#game-6')
+  await page.goto('?password=test-user&day=12#game-12')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
@@ -54,7 +54,7 @@ test('десятый раунд открывает музыкальную отк
 })
 
 test('кадры открытки меняются каждые полторы секунды и повторяются по кругу', async ({ page }) => {
-  await page.goto('?password=test-admin#game-6')
+  await page.goto('?password=test-admin#game-12')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const open = page.getByRole('button', { name: 'Открыть открытку' })
@@ -73,7 +73,7 @@ test('кадры открытки меняются каждые полторы �
 })
 
 test('в лёгком режиме третья цепочка засчитывает победу и начинается четвёртая', async ({ page }) => {
-  await page.goto('?password=test-admin#game-6')
+  await page.goto('?password=test-admin#game-12')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByRole('button', { name: 'Начать игру' }).click()
@@ -83,5 +83,5 @@ test('в лёгком режиме третья цепочка засчитыв�
   }
   await expect(page.getByText('Открытка твоя!', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Раунд', { exact: true })).toHaveText('4')
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-6'))).toBe('won')
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-12'))).toBe('won')
 })

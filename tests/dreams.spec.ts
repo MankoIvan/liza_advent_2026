@@ -103,7 +103,7 @@ test('движущаяся овечка несёт Лизу при посадк�
 
 async function start(page: Page, role: string) {
   await page.clock.install()
-  await page.goto(`?password=test-${role}&day=12#game-12`)
+  await page.goto(`?password=test-${role}&day=6#game-6`)
   await page.getByText('К календарю').click()
   await page.getByText('Понятно').click()
   await page.clock.pauseAt(new Date(Date.now() + 3000))
@@ -127,7 +127,7 @@ test('лёгкая игра сохраняет победу до падения 
   await expect(page.getByLabel('Очки')).toHaveText('20 / 20')
   await expect(page.getByText('Открытка твоя!')).toHaveCount(0)
   await expect(page.getByText('Открыть открытку')).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-12'))).toBe('won')
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-6'))).toBe('won')
   expect(await page.evaluate(() => localStorage.getItem('advent-record-dreams-admin'))).toBe('20')
   expect(await page.evaluate(() => localStorage.getItem('advent-record-dreams'))).toBeNull()
   const box = (await field.boundingBox())!
@@ -176,7 +176,7 @@ test('Лиза проходит игру касаниями, после побе
       const night = Number(await sky.getAttribute('opacity'))
       expect(night).toBeGreaterThan(0)
       expect(night).toBeLessThan(1)
-      expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-12'))).toBe('won')
+      expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-6'))).toBe('won')
     }
     if (level >= 29) {
       await expect(sky).toHaveAttribute('opacity', '1')
