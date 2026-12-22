@@ -115,6 +115,7 @@ export const Form = styled.form`
   color: var(--print);
   display: grid;
   grid-template-columns: 2fr 3fr;
+  column-gap: clamp(8px, 3vw, 14px);
   margin: 12px var(--margin) 0;
   padding-block: 14px clamp(16px, 3svh, 30px);
   border-top: 1px dashed var(--rule);
@@ -137,9 +138,20 @@ export const Form = styled.form`
     &:focus { outline: none; border-color: var(--red); }
   }
   &[data-feedback=wrong] label { color: var(--red); }
-  button { background: none; border: 0; padding-inline: 0; color: #68452d; text-align: left; }
-  button:last-child {
+  button {
+    padding-inline: 4px;
     text-align: center;
+    &:focus-visible { outline: 2px solid var(--print); outline-offset: 2px; }
+  }
+  button:not(:last-child) {
+    color: var(--red);
+    border: 1px solid var(--red);
+    background: transparent;
+    &:enabled:hover { background: #f7dfb8; }
+    &:enabled:active { background: #edcb99; }
+  }
+  button:last-child {
+    border: 0;
     background: var(--red);
     color: var(--page);
     font-weight: bold;
