@@ -33,7 +33,7 @@ const toys = [
 ]
 const minimum = 5
 const compliments = ['Прекрасно!', 'Замечательно!', 'Красиво!', 'Чудесно!', 'Волшебно!', 'Как нарядно!', 'Загляденье!']
-type Phase = 'ready' | 'playing' | 'paused' | 'won'
+type Phase = 'ready' | 'playing' | 'paused' | 'won' | 'finished'
 type Decoration = { toy: typeof toys[number]; x: number; y: number }
 type Drag = Decoration & { original?: Decoration; pointer: number; startX: number; startY: number }
 
@@ -150,7 +150,9 @@ export default function Tree({ role, completed, onWin, onPostcard }: GameProps) 
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'won' && <h2>{message}</h2>}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        {phase === 'finished' && <><h2>{resultTitle({ replay: completed, won: false })}</h2><p>Игрушек на ёлке — {items.length}</p></>}
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Перетащи игрушку из коробки на ветку. Одну и ту же игрушку можно брать из коробки сколько угодно раз.</p>
           <p>Чтобы перевесить украшение, перетащи его на другую ветку. Чтобы снять, верни в коробку.</p>
           <p>Когда на ёлке будет хотя бы {minimum} игрушек, нажми «Готово». Можешь не спешить и украсить всю ёлку!</p>

@@ -186,7 +186,8 @@ export default function Work({ role, completed, onWin, onPostcard }: GameProps) 
           setDifficulty(next)
           setBest(records.work.read(next))
         }} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           {cancelled || phase === 'finished'
             ? <p>Задачи подождут до января! Для победы поймай {goal} за {seconds} секунд.</p>
             : <p>За {seconds} секунд поймай {goal} и {target === 1 ? 'одну задачу' : '7 задач'}.</p>}

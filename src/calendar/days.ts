@@ -103,7 +103,7 @@ export const days = {
     postcard: { description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
   },
   12: { game: 'melody', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
-  13: { game: 'unavailable', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
+  13: { game: 'books', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
   14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
   15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
 } satisfies Record<DayNumber, DayConfig>

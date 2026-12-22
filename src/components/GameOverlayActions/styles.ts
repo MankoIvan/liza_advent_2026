@@ -26,3 +26,9 @@ export const PostcardButton = styled(BackButton)`
   }
   &:disabled { cursor: default; }
 `
+
+export const FinishButton = styled(BackButton)`
+  justify-self: center;
+  width: min(158px, 100%);
+  margin-top: 2px;
+`

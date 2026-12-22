@@ -13,7 +13,7 @@ import { games } from '../registry'
 import { advance, catchY, dishes, isBadDish, newRound, replyDuration, targets } from './game'
 import * as S from './styles'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'lost'
+type Phase = 'ready' | 'playing' | 'paused' | 'finished'
 const replies = ['Ой-ой!', 'Мой обед!', 'Ну блииин!', 'Мимо рта!', 'Вернись!', 'Эх, Лиза!']
 const sprites = import.meta.glob<string>('./assets/*.png', { eager: true, import: 'default' })
 const sprite = (name: string) => sprites[`./assets/${name}.png`]
@@ -24,8 +24,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
   const [round, setRound] = useState(() => newRound(maxLives))
   const [phase, setPhase] = useState<Phase>('ready')
   const [best, setBest] = useState(() => records.food.read())
-  const [result, setResult] = useState('')
-  const attempt = useRef({ initialBest: best, replay: completed })
+  const [{ initialBest, replay }, setAttempt] = useState({ initialBest: best, replay: completed })
   const live = useRef(round)
   const audio = useRef<AudioContext | null>(null)
   const keys = useRef(new Set<string>())
@@ -65,12 +64,10 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       if (next.score > previous.score) playSound(audio.current, 'good')
       if (next.lives < previous.lives) playSound(audio.current, 'bad')
       if (next.score > previous.score) setBest(records.food.save(next.score).best)
-      const { replay, initialBest } = attempt.current
       if (!replay && previous.score < target && next.score >= target) setNotice('Открытка твоя!')
       if (replay && initialBest !== null && previous.score <= initialBest && next.score > initialBest) setNotice('Новый рекорд!')
       if (next.lives === 0 && !next.replyLeft) {
-        setResult(resultTitle({ replay, won: next.score >= target, improved: initialBest !== null && next.score > initialBest }))
-        setPhase('lost')
+        setPhase('finished')
       } else frame = requestAnimationFrame(tick)
     }
     function key(event: KeyboardEvent) {
@@ -97,7 +94,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       window.removeEventListener('keyup', key)
       window.removeEventListener('blur', pause)
     }
-  }, [playing, target])
+  }, [playing, target, replay, initialBest])
 
   useGamePause(playing, () => setPhase('paused'))
 
@@ -109,7 +106,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     if (phase !== 'paused') {
       live.current = newRound(maxLives)
       setRound(live.current)
-      attempt.current = { replay: completed, initialBest: records.food.read() }
+      setAttempt({ replay: completed, initialBest: records.food.read() })
     }
     setPointerFacing(0)
     setNotice('')
@@ -151,7 +148,7 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
     }}>
       {round.drops.map(drop => <S.Dish key={drop.id} data-bad={isBadDish(drop.kind)} src={sprite(dishes[drop.kind][0])} alt={dishes[drop.kind][1]}
         style={{ left: drop.x + '%', top: drop.y + '%', opacity: drop.y >= catchY ? .7 : 1 }} />)}
-      {phase !== 'lost' && <S.Character src={sprite(pose)} alt="Персонаж" style={{ left: round.x + '%',
+      {phase !== 'finished' && <S.Character src={sprite(pose)} alt="Персонаж" style={{ left: round.x + '%',
         transform: `translateX(-50%) scaleX(${facing || 1})` }} />}
       {round.replyLeft > 0 && <S.Reply role="status" style={{
         left: `clamp(3.3em, ${round.replyX}%, 100% - 3.3em)`,
@@ -161,9 +158,10 @@ export default function FoodGame({ role, completed, onWin, onPostcard }: GamePro
       {notice && playing && <S.Notice role="status">{notice}</S.Notice>}
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
-        {phase === 'lost' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>{result}</h2><p>Твой счёт — {round.score}.</p></>}
+        {phase === 'finished' && <><S.Finished src={sprite('finished')} alt="Сытый и довольный после обеда" /><h2>{resultTitle({ replay, won: round.score >= target, improved: initialBest !== null && round.score > initialBest })}</h2><p>Твой счёт — {round.score}.</p></>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Набери {target} очков. Води пальцем по полю или нажимай стрелки ← и →, чтобы подвести меня под падающее блюдо. Лови его, когда центр блюда пересечёт пунктир.</p>
           <p>Поймаешь любимое блюдо — получишь 10 очков, а еда начнёт падать чуть быстрее. Если любимое блюдо упадёт на пол, потеряешь половинку сердечка.</p>
           <p>Уворачивайся от блюд с красным сиянием. За каждое пойманное потеряешь целое сердечко.</p>

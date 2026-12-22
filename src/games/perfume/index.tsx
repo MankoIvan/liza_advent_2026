@@ -11,7 +11,7 @@ import type { GameDifficulty, GameProps } from '../types'
 import { deal } from './game'
 import { Answers, Board } from './styles'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'finished'
+type Phase = 'ready' | 'playing' | 'paused' | 'finished' | 'stopped'
 export default function Perfume({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
   const [cards, setCards] = useState(() => deal(difficulty === 'easy'))
@@ -35,7 +35,7 @@ export default function Perfume({ role, completed, onWin, onPostcard }: GameProp
   useGamePause(playing, pause)
 
   function play() {
-    if (phase === 'finished') {
+    if (phase === 'finished' || phase === 'stopped') {
       setCards(deal(difficulty === 'easy'))
       setIndex(0)
       setScore(0)
@@ -75,12 +75,17 @@ export default function Perfume({ role, completed, onWin, onPostcard }: GameProp
       </Answers>
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
+        {phase === 'stopped' && <>
+          <h2>{resultTitle({ replay: completed, won: false })}</h2>
+          <p>Отвечено — {index} из {cards.length}. Верных ответов — {score}</p>
+        </>}
         {phase === 'finished' && <>
           <h2>{message}</h2>
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('stopped')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Прочитай отзыв и угадай, о каком аромате он написан. Выбери один из четырёх флаконов.</p>
           <p>После выбора изменить ответ нельзя. Сколько ароматов ты узнала, увидишь в конце.</p>
           <p>Для победы нужно угадать хотя бы {target} из {cards.length}.</p>

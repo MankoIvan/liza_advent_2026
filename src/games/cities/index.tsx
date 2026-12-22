@@ -13,7 +13,7 @@ import { Answers, Board, Flight } from './styles'
 
 const route = 'M22 170C78 175 162 95 119 79S98 169 180 124S227 48 284 42'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'finished'
+type Phase = 'ready' | 'playing' | 'paused' | 'finished' | 'stopped'
 export default function Cities({ role, completed, onWin, onPostcard }: GameProps) {
   const [difficulty, setDifficulty] = useState<GameDifficulty>(role === 'admin' ? 'easy' : 'normal')
   const [cards, setCards] = useState(() => deal(difficulty === 'easy'))
@@ -37,7 +37,7 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
   useGamePause(playing, pause)
 
   function play() {
-    if (phase === 'finished') {
+    if (phase === 'finished' || phase === 'stopped') {
       setCards(deal(difficulty === 'easy'))
       setIndex(0)
       setScore(0)
@@ -83,12 +83,17 @@ export default function Cities({ role, completed, onWin, onPostcard }: GameProps
       </Flight>}
       {!playing && <Overlay>
         {phase === 'paused' && <h2>Пауза</h2>}
+        {phase === 'stopped' && <>
+          <h2>{resultTitle({ replay: completed, won: false })}</h2>
+          <p>Отвечено — {index} из {cards.length}. Верных ответов — {score}</p>
+        </>}
         {phase === 'finished' && <>
           <h2>{message}</h2>
           <p>Верных ответов — {score} из {cards.length}</p>
         </>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('stopped')}
+          onPostcard={onPostcard} completed={completed}>
           <p>{cards.length === 1 ? 'Угадай место по рисунку.' : `Угадай все ${cards.length} мест по рисункам.`} Присмотрись к зданиям и пейзажу, а затем выбери один из четырёх ответов.</p>
           <p>Изменить ответ уже не получится. Итог узнаешь в конце. Для победы нужно ответить без ошибок.</p>
         </GameOverlayActions>

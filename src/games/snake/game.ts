@@ -4,7 +4,7 @@ export const size = 12
 export const targets = { normal: 100, easy: 10 } as const
 export const soapLifetime = 5
 export type Direction = 'up' | 'down' | 'left' | 'right'
-type Status = 'ready' | 'playing' | 'paused' | 'lost' | 'full'
+type Status = 'ready' | 'playing' | 'paused' | 'lost' | 'full' | 'finished'
 export type Game = {
   body: number[]
   direction: Direction
@@ -35,11 +35,12 @@ export function initialGame(): Game {
   return { body: [76, 75, 74], direction: 'right', turns: [], chocolate: 79, soap: 44, soapSeconds: soapLifetime, score: 0, status: 'ready' }
 }
 
-export type Action = { type: 'start' | 'pause' | 'resume' } | { type: 'turn'; direction: Direction }
+export type Action = { type: 'start' | 'pause' | 'resume' | 'finish' } | { type: 'turn'; direction: Direction }
   | { type: 'step' | 'tickSoap'; random: number }
 
 export function updateGame(state: Game, action: Action): Game {
   if (action.type === 'start') return { ...initialGame(), status: 'playing' }
+  if (action.type === 'finish' && state.status === 'paused') return { ...state, status: 'finished' }
   if (action.type === 'resume' && state.status === 'paused') return { ...state, status: 'playing' }
   if (state.status !== 'playing') return state
   if (action.type === 'pause') return { ...state, turns: [], status: 'paused' }

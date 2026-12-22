@@ -213,6 +213,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./dreams')),
   },
+  books: {
+    title: 'Неинтересный пересказ',
+    intro: 'Лиза, я составил аннотации, после которых никто не купит эти книги. А ты узнаешь, что я пересказал?',
+    outro: 'Лиза, ты узнала книги даже по моим пересказам! Судя по чеку, некоторые из них у нас теперь в двух экземплярах.',
+    preview: {
+      src: new URL('./books/assets/preview.jpg', import.meta.url).href,
+      alt: 'Лиза сравнивает две книги в книжном магазине',
+    },
+    postcard: {
+      src: new URL('./books/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза ставит новую книгу на полку, а Ваня изучает длинный чек',
+    },
+    icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+    layout: 'compact',
+    Component: lazy(() => import('./books')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

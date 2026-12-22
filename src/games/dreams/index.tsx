@@ -246,7 +246,8 @@ export default function Dreams({ role, completed, onWin, onPostcard }: GameProps
           setRound(createRound(next))
           setBest(records.dreams.read(next))
         }} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Набери {target} очков. Каждый новый уровень даёт 10 очков, включая те, что перепрыгнешь.</p>
           <p>Лиза прыгает сама. Коснись поля под нужной овечкой или веди пальцем влево и вправо. На клавиатуре управляй стрелками ← и →.</p>
           <p>Голубые овечки плывут из стороны в сторону. Если над спинкой поднимаются облачка, овечка исчезнет после одного прыжка. Попади на пружинку в центре спинки, чтобы взлететь на три уровня!</p>

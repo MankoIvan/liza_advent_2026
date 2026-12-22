@@ -72,6 +72,12 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
     }
   }, [playing, stage, step, index, round])
 
+  function endAttempt() {
+    void audio.current?.close().catch(() => {})
+    audio.current = null
+    setScreen('finished')
+  }
+
   function play() {
     if (!audio.current && window.AudioContext) audio.current = new AudioContext()
     void audio.current?.resume().catch(() => {})
@@ -132,7 +138,8 @@ export default function Melody({ role, completed, onWin, onPostcard }: GameProps
           <h2>{resultTitle({ replay: attempt.replay, won: score >= target, improved: attempt.best !== null && score > attempt.best })}</h2>
           <p>{song.title} · Собрано нот — {score} из {song.pitches.length}</p>
         </>}
-        <GameOverlayActions phase={screen} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={screen} onPlay={play} onFinish={endAttempt}
+          onPostcard={onPostcard} completed={completed}>
           <p>Послушай мелодию и запомни, в каком порядке загораются цветные секторы. Когда увидишь «Твой ход», нажми на них в том же порядке.</p>
           <p>В каждом раунде добавляется одна нота. Повторяй всю цепочку с самого начала.</p>
           <p>Для победы повтори цепочку из {target} нот. Потом можешь доиграть мелодию до конца. Первая ошибка завершит попытку.</p>

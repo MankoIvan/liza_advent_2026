@@ -59,13 +59,13 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
       setPickup(null)
       setMilestone('')
     }
-    if (action.type !== 'step') return
+    if (action.type !== 'step' && action.type !== 'finish') return
     if (next.status === 'lost') playSound(audio.current, 'lost')
     if (next.direction !== before.direction) playSound(audio.current, 'turn')
     const run = attempt.current
     const previousPeak = run.peak
     run.peak = Math.max(previousPeak, next.score)
-    if (next.status === 'lost' || next.status === 'full') {
+    if (next.status === 'lost' || next.status === 'full' || next.status === 'finished') {
       setResult(resultTitle({
         replay: run.replay,
         won: run.peak >= target,
@@ -184,7 +184,7 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
   }
 
   const face = <S.Face data-direction={game.direction} data-playing={playing} aria-label="Голова змейки" role="img"><span /><span /></S.Face>
-  const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: result, full: result, playing: '' }[game.status]
+  const overlayTitle = { ready: 'За шоколадками!', paused: 'Пауза', lost: result, full: result, finished: result, playing: '' }[game.status]
   return (
     <S.Game>
       <GameHeader title={games.snake.title} record={best || null}
@@ -226,9 +226,10 @@ export default function SnakeGame({ role, completed, onWin, onPostcard }: GamePr
           <h2>{overlayTitle}</h2>
           {game.status === 'ready' && <p>{completed ? 'Попробуй побить свой рекорд.' : `Собери ${target} очков, чтобы открыть открытку.`}</p>}
           {game.status === 'lost' && <p>Змейка врезалась в хвост.</p>}
-          {(game.status === 'lost' || game.status === 'full') && <p>Твой счёт — {game.score}</p>}
+          {(game.status === 'lost' || game.status === 'full' || game.status === 'finished') && <p>Твой счёт — {game.score}</p>}
           {game.status === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={setDifficulty} />}
-          <GameOverlayActions phase={game.status} onPlay={startOrResume} onPostcard={onPostcard} actionRef={actionButton} completed={completed}>
+          <GameOverlayActions phase={game.status} onPlay={startOrResume} onFinish={() => apply({ type: 'finish' })}
+            onPostcard={onPostcard} actionRef={actionButton} completed={completed}>
             <p>Набери {target} очков. За каждую шоколадку Kinder Pingui ты получаешь {itemPoints} очков, а за мыло теряешь столько же.</p>
             <p>Проведи пальцем по полю или нажми стрелку, чтобы повернуть. Если переползёшь через край, появишься с противоположной стороны.</p>
             <p>И шоколадка, и мыло удлиняют хвост. Не врежься в него! После победы можно продолжать игру на рекорд.</p>

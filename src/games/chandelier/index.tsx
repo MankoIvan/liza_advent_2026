@@ -14,7 +14,7 @@ import { Board, Tile } from './styles'
 import light from './assets/lamp.svg'
 import source from './assets/switch.svg'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'won'
+type Phase = 'ready' | 'playing' | 'paused' | 'won' | 'finished'
 
 function newBoard(difficulty: GameDifficulty) {
   const { board } = generate(difficulty)
@@ -90,7 +90,7 @@ export default function Chandelier({ role, completed, onWin, onPostcard }: GameP
   useGamePause(phase === 'playing', pause)
 
   function play() {
-    if (phase === 'won') {
+    if (phase === 'won' || phase === 'finished') {
       setCells(newBoard(difficulty))
       setElapsed(0)
     }
@@ -122,14 +122,15 @@ export default function Chandelier({ role, completed, onWin, onPostcard }: GameP
     <Board data-won={phase === 'won'} role="group" aria-label="Электрическая цепь">
       <Circuit cells={cells} active={phase === 'playing'} onTurn={turn} />
       {phase !== 'playing' && <Overlay>
-        {phase === 'won' && <><h2>{message}</h2><p>Твоё время — {time(elapsed)}</p></>}
+        {(phase === 'won' || phase === 'finished') && <><h2>{phase === 'won' ? message : resultTitle({ replay: completed, won: false })}</h2><p>Твоё время — {time(elapsed)}</p></>}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={next => {
           setDifficulty(next)
           setCells(newBoard(next))
           setBest(records.chandelier.read(next))
         }} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Соедини выключатель с люстрой непрерывной цепью проводов. Каждое нажатие поворачивает деталь на 90° по часовой стрелке.</p>
           <p>Следи за золотыми проводами. По ним уже идёт ток от выключателя. Соедини их концы с проводами в соседних клетках.</p>
           <p>Как только люстра загорится, таймер остановится. Подключать все детали не нужно. Чем быстрее справишься, тем лучше!</p>

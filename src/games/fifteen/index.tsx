@@ -13,7 +13,7 @@ import { blank, shuffle, slide, solved } from './game'
 import picture from './assets/board.jpg'
 import { Board, FinishedPicture, Tile } from './styles'
 
-type Phase = 'ready' | 'playing' | 'paused' | 'won'
+type Phase = 'ready' | 'playing' | 'paused' | 'won' | 'finished'
 function newBoard(difficulty: GameDifficulty) {
   return difficulty === 'easy' ? slide(solved, 14) : shuffle()
 }
@@ -42,7 +42,7 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
   useGamePause(phase === 'playing', pause)
 
   function play() {
-    if (phase === 'won') {
+    if (phase === 'won' || phase === 'finished') {
       setPositions(newBoard(difficulty))
       setMoves(0)
     }
@@ -104,10 +104,11 @@ export default function Fifteen({ role, completed, onWin, onPostcard }: GameProp
         <img src={picture} alt="Лиза и я у заснеженного замка в рождественских огнях" />
       </FinishedPicture>}
       {phase !== 'playing' && <Overlay>
-        {phase === 'won' && <><h2>{message}</h2><p>Ходов — {moves}</p></>}
+        {(phase === 'won' || phase === 'finished') && <><h2>{phase === 'won' ? message : resultTitle({ replay: completed, won: false })}</h2><p>Ходов — {moves}</p></>}
         {phase === 'paused' && <h2>Пауза</h2>}
         {phase === 'ready' && <EasyModeToggle role={role} difficulty={difficulty} onChange={changeDifficulty} />}
-        <GameOverlayActions phase={phase} onPlay={play} onPostcard={onPostcard} completed={completed}>
+        <GameOverlayActions phase={phase} onPlay={play} onFinish={() => setPhase('finished')}
+          onPostcard={onPostcard} completed={completed}>
           <p>Собери фотографию. Расставь фишки от 1 до 15 слева направо, ряд за рядом. Пустая клетка должна оказаться внизу справа.</p>
           <p>Коснись фишки рядом с пустой клеткой или смахни её в эту клетку. По диагонали ходить нельзя.</p>
           <p>Каждый сдвиг считается за один ход. Чем меньше ходов, тем лучше!</p>
