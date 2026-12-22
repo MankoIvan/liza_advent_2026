@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('ёлка открывает открытку только по кнопке после пяти игрушек', async ({ page }) => {
-  await page.goto('?password=test-user&day=7#game-7')
+  await page.goto('?password=test-user&day=9#game-9')
   await page.getByText('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -45,13 +45,13 @@ test('ёлка открывает открытку только по кнопк�
   await button('К игре').click()
   await button('Сыграть ещё').click()
   await expect(tree.locator('img')).toHaveCount(0)
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-7'))).toBe('won')
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-9'))).toBe('won')
 })
 
 test('в лёгком режиме можно довесить пятую игрушку пальцем', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.setViewportSize({ width: 375, height: 667 })
-  await page.goto('?password=test-admin#game-7')
+  await page.goto('?password=test-admin#game-9')
   await page.getByText('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await page.getByText('Начать игру').click()

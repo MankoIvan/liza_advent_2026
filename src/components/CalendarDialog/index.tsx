@@ -40,7 +40,7 @@ export function CalendarDialog({ children, onClose, screen }: Props) {
         ) onClose()
       }}
     >
-      <S.Inner>
+      <S.Inner $postcard={screen === 'postcard'}>
         <S.CloseButton type="button" aria-label="Закрыть" onClick={onClose}>×</S.CloseButton>
         {children}
       </S.Inner>

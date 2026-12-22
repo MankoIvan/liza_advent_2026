@@ -11,6 +11,9 @@ const drift = keyframes`
 `
 
 export const Card = styled.figure`
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
   width: min(100%, 580px);
   padding: 6px 6px 13px;
   border: 1px solid #bca57b;
@@ -21,12 +24,38 @@ export const Card = styled.figure`
     display: block;
     width: 100%;
     height: auto;
+    flex-shrink: 0;
+    max-height: 34dvh;
+    object-fit: contain;
+
+    @media (max-height: 650px) { max-height: 25dvh; }
   }
 
   figcaption {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     padding: 12px 10px 2px;
 
     p { font: 400 19px/1.28 Georgia, serif; }
+
+    @media (max-height: 650px) {
+      padding: 6px 4px 0;
+      p { font-size: 16px; }
+    }
+  }
+
+  @media (max-height: 480px) and (orientation: landscape) {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-bottom: 6px;
+
+    > img { grid-row: 1 / 3; height: 100%; max-height: none; }
+    > [role="img"] { align-self: end; }
+    figcaption { grid-area: 1 / 2 / 3 / 3; }
+    figcaption p { font-size: 15px; }
+
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -41,11 +70,29 @@ export const Title = styled.h2`
 
 export const Hint = styled.div`
   position: relative;
-  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  min-height: 60px;
   margin-top: 10px;
   padding: 8px 12px;
 
+  @media (max-height: 480px) {
+    margin-top: 4px;
+    padding: 2px 6px;
+    min-height: 48px;
+  }
+
+  p {
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    color-scheme: light;
+  }
+
   p[aria-hidden='true'] {
+    overflow: hidden;
     visibility: hidden;
     opacity: 0;
   }

@@ -1,4 +1,4 @@
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 
 export const Dialog = styled.dialog`
   width: min(515px, calc(100% - 24px));
@@ -13,7 +13,7 @@ export const Dialog = styled.dialog`
   &::backdrop { background: #0e1710d7; }
 `
 
-export const Inner = styled.div`
+export const Inner = styled.div<{ $postcard?: boolean }>`
   position: relative;
   margin: 8px;
   padding: 30px clamp(15px, 5vw, 28px) 20px;
@@ -27,6 +27,23 @@ export const Inner = styled.div`
   }
 
   p { margin-top: 8px; }
+  ${({ $postcard }) => $postcard && css`
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Оставляем место для отступов окна и обеих рамок. */
+    max-height: calc(100dvh - 42px);
+
+    > :last-child { flex-shrink: 0; }
+
+    @media (max-height: 650px) {
+      padding: 18px 10px 8px;
+      h2 { font-size: 26px; margin-bottom: 4px; }
+      p { margin-top: 0; }
+      > :last-child { margin-top: 6px; }
+    }
+  `}
+
   button:focus-visible { outline-color: #8c492c; }
 `
 
