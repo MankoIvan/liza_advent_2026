@@ -4,6 +4,7 @@ export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 
 
 export type PostcardContent = {
   description: string
+  mapUrl?: string
 }
 
 type DayConfig = {
@@ -94,14 +95,17 @@ export const days = {
 Это ещё одна баночка! ❤️`,
     },
   },
-  8: { game: 'chandelier', window: { desktop: [44, 78], mobile: [43, 81] }, postcard },
+  8: {
+    game: 'cities',
+    window: { desktop: [44, 78], mobile: [43, 81] },
+    postcard: {
+      description: 'Лиза, сегодня тебя ждёт ещё одна географическая задачка — добраться до этого места к 19:45. Без опозданий! ❤️',
+      mapUrl: 'https://yandex.ru/maps/-/CXhLeHiM',
+    },
+  },
   9: { game: 'tree', window: { desktop: [86, 36], mobile: [86, 34] }, postcard },
   10: { game: 'photo', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
-  11: {
-    game: 'cities',
-    window: { desktop: [90, 70], mobile: [86, 86] },
-    postcard: { description: 'Давай выберем на карте место, где мы ещё не были, и придумаем, как проведём там первый день.' },
-  },
+  11: { game: 'chandelier', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
   12: { game: 'melody', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'books', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
   14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },

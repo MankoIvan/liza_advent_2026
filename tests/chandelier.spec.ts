@@ -23,7 +23,7 @@ test('обе сложности решаемы, только лёгкая про
 
 test('люстра загорается за один ход, пауза не входит в рекорд', async ({ page }) => {
   await page.clock.install()
-  await page.goto('?password=test-admin&day=8#game-8')
+  await page.goto('?password=test-admin&day=11#game-11')
   await page.getByText('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   const button = (name: string) => page.getByRole('button', { name, exact: true })
@@ -59,7 +59,7 @@ test('Лиза соединяет цепь в обычном режиме и п�
   await page.setViewportSize({ width: 320, height: 568 })
   // Первый доступный сосед ведёт вдоль верхнего ряда и правого края.
   await page.addInitScript(() => { Math.random = () => 0 })
-  await page.goto('?password=test-user&day=8#game-8')
+  await page.goto('?password=test-user&day=11#game-11')
   await page.getByText('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('checkbox')).toHaveCount(0)
@@ -72,6 +72,6 @@ test('Лиза соединяет цепь в обычном режиме и п�
   await tiles.nth(29).click()
   await expect(page.getByLabel(/^Люстра горит/)).toBeVisible()
   await expect(page.getByText('Открыть открытку')).toBeEnabled()
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-8'))).toBe('won')
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-11'))).toBe('won')
   expect(await page.evaluate(() => localStorage.getItem('advent-record-chandelier'))).not.toBeNull()
 })

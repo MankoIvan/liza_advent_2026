@@ -35,7 +35,7 @@ async function round(page: Page, count: number, missFirst = false) {
 
 test('Где я..? — ошибка не прерывает игру, повторная попытка открывает открытку', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('?password=test-user&day=11#day-11')
+  await page.goto('?password=test-user&day=8#day-8')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await expect(page.getByRole('dialog').locator('img').first()).toHaveAttribute('src', /cities\/assets\/preview.jpg/)
@@ -57,13 +57,19 @@ test('Где я..? — ошибка не прерывает игру, повто
   await expect(page.getByText('Верных ответов — 10 из 10')).toBeVisible()
   await button('Открыть открытку').click()
   await expect(page.getByRole('dialog').locator('figure img')).toHaveAttribute('src', /cities\/assets\/postcard.jpg/)
+  const map = page.getByRole('link', { name: 'Открыть в Яндекс Картах' })
+  await expect(map).toHaveCount(0)
+  await button('Показать подсказку к подарку').click()
+  await expect(page.getByText(/ещё одна географическая задачка/)).toBeVisible()
+  await expect(map).toHaveAttribute('href', 'https://yandex.ru/maps/-/CXhLaCiu')
+  await expect(map).toBeInViewport({ ratio: 1 })
   await button('К игре').click()
   await expect(button('Сыграть ещё')).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('advent-record-cities'))).toBe('10')
 })
 
 test('Где я..? — администратор отвечает на один вопрос', async ({ page }) => {
-  await page.goto('?password=test-admin#game-11')
+  await page.goto('?password=test-admin#game-8')
   await page.getByRole('button', { name: 'К календарю' }).click()
   await page.getByRole('button', { name: 'Понятно' }).click()
   await expect(page.getByRole('button', { name: 'Открыть открытку' })).toBeEnabled()
@@ -75,14 +81,14 @@ test('Где я..? — администратор отвечает на один
   await expect(replay).toBeHidden()
   await expect(replay).toBeVisible()
   await expect(page.getByText('Верных ответов — 1 из 1')).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-11'))).toBe('won')
+  expect(await page.evaluate(() => localStorage.getItem('advent-preview-day-8'))).toBe('won')
 })
 
 test('рекорд без localStorage сохраняется при повторном входе в игру', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
     get() { throw new Error('Storage unavailable') },
   }))
-  await page.goto('?password=test-admin#game-11')
+  await page.goto('?password=test-admin#game-8')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await page.getByRole('button', { name: 'Понятно' }).click()
@@ -90,7 +96,7 @@ test('рекорд без localStorage сохраняется при повто�
   await round(page, 1)
   await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('1')
   await button('В гостиную').click()
-  await page.evaluate(() => { location.hash = 'game-11' })
+  await page.evaluate(() => { location.hash = 'game-8' })
   await expect(button('Начать игру')).toBeVisible()
   await expect(page.getByText('Рекорд', { exact: true }).locator('+ dd')).toHaveText('1')
 })

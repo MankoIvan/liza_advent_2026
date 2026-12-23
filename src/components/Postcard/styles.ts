@@ -1,4 +1,5 @@
 import styled, { keyframes } from 'styled-components'
+import { PrimaryButton } from '../../ui/PrimaryButton'
 
 const reveal = keyframes`
   from { clip-path: inset(0 0 92%); translate: 0 9px; }
@@ -76,6 +77,10 @@ export const Hint = styled.div`
   margin-top: 10px;
   padding: 8px 12px;
 
+  @media (max-height: 650px) {
+    &:has(a) { margin-top: 4px; padding: 2px 6px; }
+  }
+
   @media (max-height: 480px) {
     margin-top: 4px;
     padding: 2px 6px;
@@ -127,4 +132,21 @@ export const Spoiler = styled.button`
     animation: ${drift} 3s linear infinite;
     transition: opacity .28s ease-out, visibility 0s .28s;
   }
+`
+
+export const MapLink = styled(PrimaryButton)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 10px auto 0;
+
+  @media (max-height: 650px) {
+    margin-top: 4px;
+    padding-inline: 8px;
+  }
+
+  width: fit-content;
+  font-size: 16px;
+  text-decoration: none;
 `
