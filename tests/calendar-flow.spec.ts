@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { decemberDate } from '../src/calendar/dates'
 import { dayNumbers, days } from '../src/calendar/days'
 import { games } from '../src/games/registry'
 
@@ -47,17 +48,24 @@ test('каталог открывает нужную игру, админ смо
 test('администратор видит иконки игр до победы в обоих видах календаря', async ({ page }) => {
   await enter(page, 'admin', '')
   const room = page.getByRole('region', { name: 'Адвент-календарь в гостиной' })
-  await expect(room.getByRole('button', { name: /24 декабря/ }).locator('svg path')).toHaveAttribute('d', games.chandelier.icon)
-  await expect(room.getByRole('button', { name: /17 декабря/ }).locator('svg path')).toHaveAttribute('d', games.snake.icon)
+  for (const day of dayNumbers) {
+    const game = days[day].game
+    if (game === 'unavailable') continue
+    const window = room.getByRole('button', { name: `${decemberDate(day)} декабря` })
+    await expect(window.locator('svg path')).toHaveAttribute('d', games[game].icon)
+  }
   await page.getByRole('button', { name: 'Список дней' }).click()
-  await expect(page.getByRole('button', { name: 'Играть, день 4', exact: true }).locator('svg path')).toHaveAttribute('d', games.perfume.icon)
-  await expect(page.getByRole('button', { name: 'Играть, день 10', exact: true }).locator('svg path')).toHaveAttribute('d', games.photo.icon)
-  await expect(page.getByRole('button', { name: 'Играть, день 2', exact: true }).locator('svg path')).toHaveAttribute('d', games.work.icon)
-  const unavailable = page.getByRole('button', { name: 'Игра пока недоступна, день 14', exact: true })
-  await expect(unavailable).toBeDisabled()
-  await expect(unavailable.locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
-  const play = page.getByRole('button', { name: 'Играть, день 1', exact: true })
-  await expect(play.locator('svg path')).toHaveAttribute('d', games.snake.icon)
+  for (const day of dayNumbers) {
+    const game = days[day].game
+    const action = game === 'unavailable' ? 'Игра пока недоступна' : 'Играть'
+    const play = page.getByRole('button', { name: `${action}, день ${day}`, exact: true })
+    if (game === 'unavailable') {
+      await expect(play).toBeDisabled()
+      await expect(play.locator('svg path')).toHaveAttribute('d', /^M8 7h8q4 0 5 5/)
+    } else {
+      await expect(play.locator('svg path')).toHaveAttribute('d', games[game].icon)
+    }
+  }
 })
 
 test('Лиза видит иконки пройденных игр в списке и гостиной', async ({ page }) => {
