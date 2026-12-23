@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { days } from '../src/calendar/days'
 
 const cities = ['Москва', 'Санкт-Петербург', 'Липецк', 'Оренбург', 'Токио', 'Шанхай',
   'Стамбул', 'Дубай', 'Нижний Новгород', 'Деревня Скрытого Листа']
@@ -61,7 +62,7 @@ test('Где я..? — ошибка не прерывает игру, повто
   await expect(map).toHaveCount(0)
   await button('Показать подсказку к подарку').click()
   await expect(page.getByText(/ещё одна географическая задачка/)).toBeVisible()
-  await expect(map).toHaveAttribute('href', 'https://yandex.ru/maps/-/CXhLaCiu')
+  await expect(map).toHaveAttribute('href', days[8].postcard.mapUrl)
   await expect(map).toBeInViewport({ ratio: 1 })
   await button('К игре').click()
   await expect(button('Сыграть ещё')).toBeVisible()
