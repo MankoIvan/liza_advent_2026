@@ -26,7 +26,7 @@ test('у каждой книги есть свои варианты ответа
 
 test('пересказы — подсказка, повторный ввод, пропуск и продолжение после победы', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('?password=test-user&day=13#game-13')
+  await page.goto('?password=test-user&day=9#game-9')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await button('Понятно').click()
@@ -75,11 +75,13 @@ test('пересказы — подсказка, повторный ввод, п
   expect(await page.evaluate(() => localStorage.getItem('advent-record-books'))).toBe('11')
   await button('Открыть открытку').click()
   await expect(page.locator('figure img')).toHaveAttribute('src', /books\/assets\/postcard.jpg/)
+  await button('Показать подсказку к подарку').click()
+  await expect(page.getByText(/тематический подарок уже на своей полочке/)).toBeVisible()
 })
 
 test('пересказы — весь круг без повторений и новая книга после последнего пропуска', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('?password=test-admin#game-13')
+  await page.goto('?password=test-admin#game-9')
   await page.getByText('К календарю').click()
   await page.getByText('Понятно').click()
   await page.getByText('Начать игру').click()
@@ -103,7 +105,7 @@ test('пересказы — весь круг без повторений и н
 
 test('пересказы — анимация только во время игры и с учётом уменьшения движения', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('?password=test-user&day=13#game-13')
+  await page.goto('?password=test-user&day=9#game-9')
   for (const name of ['К календарю', 'Понятно']) await page.getByText(name).click()
   const sheet = page.locator('blockquote').locator('..')
   await expect(sheet).toHaveCSS('transform', 'none')
