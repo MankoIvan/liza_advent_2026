@@ -116,7 +116,7 @@ export const days = {
   11: { game: 'chandelier', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
   12: { game: 'melody', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'tree', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
-  14: { game: 'unavailable', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
+  14: { game: 'plants', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
   15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
 } satisfies Record<DayNumber, DayConfig>
 

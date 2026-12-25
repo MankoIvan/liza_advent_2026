@@ -1,12 +1,12 @@
 import { useEffect, useEffectEvent } from 'react'
 
-export function useGamePause(playing: boolean, pause: () => void) {
+export function useGamePause(playing: boolean, pause: () => void, pauseOnEscape = true) {
   const pauseAttempt = useEffectEvent(pause)
 
   useEffect(() => {
     if (!playing) return
     function onKey(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (pauseOnEscape && event.key === 'Escape') {
         event.preventDefault()
         pauseAttempt()
       }
@@ -24,5 +24,5 @@ export function useGamePause(playing: boolean, pause: () => void) {
       window.removeEventListener('popstate', onNavigate)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [playing])
+  }, [playing, pauseOnEscape])
 }

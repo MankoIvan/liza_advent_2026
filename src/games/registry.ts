@@ -117,6 +117,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./melody')),
   },
+  plants: {
+    title: 'Зелёный уголок',
+    intro: 'Лиза, я пересадил все растения и теперь никак не могу решить, как их расставить. Примерим три варианта?',
+    outro: 'Лиза, с тобой даже на одной полке поместился целый сад! Кажется, у нас ещё осталось местечко на подоконнике…',
+    preview: {
+      src: new URL('./plants/assets/preview.png', import.meta.url).href,
+      alt: 'Лиза пересаживает растения среди горшков и мешочков с землёй',
+    },
+    postcard: {
+      src: new URL('./plants/assets/postcard.png', import.meta.url).href,
+      alt: 'Лиза любуется цветами на деревянных полках в свете лампы',
+    },
+    icon: 'M6 14h12l-2 8H8zM12 14V9C6 9 3 6 3 2c6 0 9 2 9 7Zm0 3c0-6 4-8 9-8 0 5-3 8-9 8Z',
+    layout: 'compact',
+    Component: lazy(() => import('./plants')),
+  },
   tree: {
     title: 'Наряди ёлку',
     intro: 'Лиза, я достал коробку с игрушками. Смотри, тут даже пряничный человечек! Куда его повесим?',
