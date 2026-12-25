@@ -108,7 +108,11 @@ export const days = {
     window: { desktop: [86, 36], mobile: [86, 34] },
     postcard: { description: 'Лиза, твой тематический подарок уже на своей полочке ❤️' },
   },
-  10: { game: 'photo', window: { desktop: [76, 47], mobile: [80, 49] }, postcard },
+  10: {
+    game: 'photo',
+    window: { desktop: [76, 47], mobile: [80, 49] },
+    postcard: { description: 'Лиза, не забывай, что даже самым маленьким и милым котятам тоже надо хорошо кушать ❤️' },
+  },
   11: { game: 'chandelier', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
   12: { game: 'melody', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'tree', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
