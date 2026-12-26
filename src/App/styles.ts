@@ -41,6 +41,10 @@ export const ViewButton = styled.button`
   &:hover { background: #394334; }
 `
 
+export const CouponsButton = styled(ViewButton)`
+  left: calc(clamp(12px, 2vw, 32px) + 52px);
+`
+
 export const InfoButton = styled(ViewButton)`
   left: auto;
   right: clamp(12px, 2vw, 32px);

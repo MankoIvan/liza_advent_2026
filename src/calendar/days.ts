@@ -5,6 +5,7 @@ export type DayNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 
 export type PostcardContent = {
   description: string
   mapUrl?: string
+  coupon?: string
 }
 
 type DayConfig = {
@@ -113,7 +114,14 @@ export const days = {
     window: { desktop: [76, 47], mobile: [80, 49] },
     postcard: { description: 'Лиза, не забывай, что даже самым маленьким и милым котятам тоже надо хорошо кушать ❤️' },
   },
-  11: { game: 'chandelier', window: { desktop: [90, 70], mobile: [86, 86] }, postcard },
+  11: {
+    game: 'chandelier',
+    window: { desktop: [90, 70], mobile: [86, 86] },
+    postcard: {
+      description: 'Лиза, твой подарок задерживается в пути. А пока держи купон на подарок ❤️',
+      coupon: 'Лиза, открою маленький секрет. Это кое-что из косметики. Как только подарок приедет, вручу его тебе лично ❤️',
+    },
+  },
   12: { game: 'melody', window: { desktop: [58, 82], mobile: [61, 89] }, postcard },
   13: { game: 'tree', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
   14: { game: 'plants', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },

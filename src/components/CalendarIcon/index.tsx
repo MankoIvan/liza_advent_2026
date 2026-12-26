@@ -2,6 +2,7 @@ import { games } from '../../games/registry'
 import type { GameId } from '../../games/registry'
 
 const paths = {
+  coupons: 'M2 5h20v4a3 3 0 0 0 0 6v4H2v-4a3 3 0 0 0 0-6zM15 5v2m0 4v2m0 4v2M8 12h3M9.5 10.5v3',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1',
   room: 'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7',
   collection: 'M2 15V4h16M6 8h16v13H6zM6 18l5-5 4 4 2-2 5 5M17.5 11.5h.1',

@@ -4,7 +4,7 @@ import { games, type GameId, type Illustration } from '../../games/registry'
 import PostcardMusic from '../../games/melody/PostcardMusic'
 import * as S from './styles'
 
-export function Postcard({ game, ...content }: PostcardContent & { game: GameId }) {
+export function Postcard({ game, ...content }: PostcardContent & { game: GameId; onCoupons?: () => void }) {
   const { title, postcard: illustration, outro } = games[game]
   return <PostcardView title={title} illustration={illustration} outro={outro} {...content} music={game === 'melody'} />
 }
@@ -13,11 +13,12 @@ type ViewProps = PostcardContent & {
   title: string
   illustration: Illustration
   outro: string
+  onCoupons?: () => void
   music?: boolean
   revealed?: boolean
 }
 
-export function PostcardView({ title, illustration, outro, description, mapUrl, music, revealed }: ViewProps) {
+export function PostcardView({ title, illustration, outro, description, mapUrl, coupon, onCoupons, music, revealed }: ViewProps) {
   const [shown, setHintRevealed] = useState(false)
   const hintRevealed = revealed ?? shown
   const hintRef = useRef<HTMLParagraphElement>(null)
@@ -49,9 +50,12 @@ export function PostcardView({ title, illustration, outro, description, mapUrl, 
           />
           <p ref={hintRef} tabIndex={-1} aria-hidden={!hintRevealed}>{description}</p>
           {hintRevealed && mapUrl && (
-            <S.MapLink as="a" href={mapUrl} target="_blank" rel="noopener noreferrer">
+            <S.HintAction as="a" href={mapUrl} target="_blank" rel="noopener noreferrer">
               Открыть в Яндекс Картах
-            </S.MapLink>
+            </S.HintAction>
+          )}
+          {hintRevealed && coupon && onCoupons && (
+            <S.HintAction type="button" aria-haspopup="dialog" onClick={onCoupons}>Открыть купоны</S.HintAction>
           )}
         </S.Hint>
       </figcaption>

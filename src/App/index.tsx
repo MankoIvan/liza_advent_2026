@@ -13,7 +13,8 @@ import { Postcard } from '../components/Postcard'
 import { CalendarIcon } from '../components/CalendarIcon'
 import { DayList } from '../components/DayList'
 import { PostcardCollection } from '../components/PostcardCollection'
-import { CollectionButton, InfoButton, ViewButton } from './styles'
+import { Coupons } from '../components/Coupons'
+import { CollectionButton, CouponsButton, InfoButton, ViewButton } from './styles'
 import { games } from '../games/registry'
 import { decemberDate } from '../calendar/dates'
 import { useSiteUpdates } from '../calendar/useSiteUpdates'
@@ -22,7 +23,7 @@ import { useProgress } from '../calendar/useProgress'
 import { useNavigation } from '../calendar/navigation'
 
 import { getDayState } from '../calendar/dayState'
-import { dayNumbers, type DayNumber } from '../calendar/days'
+import { dayNumbers, days, type DayNumber, type PostcardContent } from '../calendar/days'
 
 export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: {
   entering: boolean
@@ -35,14 +36,19 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
   const { wonDays, markWon } = useProgress()
   const {
     collection, day, selected, selectedDay, screen, listView: fromList, navigate, toggleView,
-    returnToCalendar, goToRoom, openCollection, closePicture,
+    returnToCalendar, goToRoom, openCollection, closePicture, coupons, openCoupons, closeCoupons,
   } = useNavigation(availableDay)
   const collected = dayNumbers.filter(number => {
     const { ready, postcardAvailable } = stateForDay(number)
     return ready && postcardAvailable
   })
   const showCollection = collection && collected.length > 0
-  useSiteUpdates(role, !entering && tour.index === null && !selectedDay && !showCollection)
+  const tickets = collected.flatMap(day => {
+    const { coupon }: PostcardContent = days[day].postcard
+    return coupon ? [{ day, message: coupon }] : []
+  })
+  const couponDialog = coupons && tickets.length > 0 && <Coupons tickets={tickets} onClose={closeCoupons} />
+  useSiteUpdates(role, !couponDialog && !entering && tour.index === null && !selectedDay && !showCollection)
   const completed = wonDays.has(day)
   function stateForDay(number: DayNumber) {
     return getDayState(number, availableDay, currentDay, wonDays, role)
@@ -62,13 +68,14 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
         </Suspense>
         {returnToGame && (
           <CalendarDialog screen="postcard" onClose={() => window.history.back()}>
-            <Postcard {...selectedDay.postcard} game={selectedDay.game} />
+            <Postcard {...selectedDay.postcard} game={selectedDay.game} onCoupons={openCoupons} />
             <Actions>
               <PrimaryButton type="button" onClick={() => window.history.back()}>К игре</PrimaryButton>
               <SecondaryButton type="button" onClick={goToRoom}>В гостиную</SecondaryButton>
             </Actions>
           </CalendarDialog>
         )}
+        {couponDialog}
       </GamePage>
     )
   }
@@ -93,6 +100,11 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
           <CalendarIcon name="collection" />
         </CollectionButton>
       )}
+      {!listView && tourIndex === null && tickets.length > 0 && (
+        <CouponsButton type="button" onClick={openCoupons} aria-label="Купоны" title="Купоны" aria-haspopup="dialog">
+          <CalendarIcon name="coupons" />
+        </CouponsButton>
+      )}
       <InfoButton data-tour="info" type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
         i
       </InfoButton>
@@ -107,7 +119,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
         <CalendarDialog screen={showingPostcard ? 'postcard' : 'day'} onClose={returnToCalendar}>
           {showingPostcard ? (
             <>
-              <Postcard key={day} {...selectedDay.postcard} game={selectedDay.game} />
+              <Postcard key={day} {...selectedDay.postcard} game={selectedDay.game} onCoupons={openCoupons} />
               <PrimaryButton type="button" onClick={() => navigate('day', day)}>К карточке дня</PrimaryButton>
             </>
           ) : (
@@ -122,6 +134,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
           )}
         </CalendarDialog>
       )}
+      {couponDialog}
     </>
   )
 }

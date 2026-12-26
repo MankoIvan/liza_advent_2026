@@ -78,7 +78,7 @@ export const Hint = styled.div`
   padding: 8px 12px;
 
   @media (max-height: 650px) {
-    &:has(a) { margin-top: 4px; padding: 2px 6px; }
+    &:has(p + :is(a, button)) { margin-top: 4px; padding: 2px 6px; }
   }
 
   @media (max-height: 480px) {
@@ -134,7 +134,7 @@ export const Spoiler = styled.button`
   }
 `
 
-export const MapLink = styled(PrimaryButton)`
+export const HintAction = styled(PrimaryButton)`
   display: flex;
   align-items: center;
   justify-content: center;

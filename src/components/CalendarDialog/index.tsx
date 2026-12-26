@@ -5,7 +5,7 @@ import * as S from './styles'
 type Props = {
   children: ReactNode
   onClose: () => void
-  screen: 'day' | 'postcard' | 'welcome' | 'rules'
+  screen: 'day' | 'postcard' | 'welcome' | 'rules' | 'coupons'
 }
 
 export function CalendarDialog({ children, onClose, screen }: Props) {
@@ -26,7 +26,7 @@ export function CalendarDialog({ children, onClose, screen }: Props) {
   return (
     <S.Dialog
       ref={dialogRef}
-      aria-labelledby="dialog-title"
+      aria-labelledby={screen === 'coupons' ? 'coupons-title' : 'dialog-title'}
       onCancel={(event) => {
         event.preventDefault()
         onClose()

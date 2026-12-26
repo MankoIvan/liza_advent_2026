@@ -17,7 +17,8 @@ export function useNavigation(availableDay: number) {
   }, [])
 
   const collection = /^#collection(?:-(\d+)-(preview|postcard))?$/.exec(hash)
-  const route = /^#(game|postcard|day)-(\d+)$/.exec(hash)
+  const coupons = hash === '#coupons'
+  const route = /^#(game|postcard|day)-(\d+)$/.exec(coupons ? window.history.state?.couponOrigin : hash)
   const day = Number(route?.[2])
   const selected = dayNumbers.find(number => number === day && day <= availableDay)
   const selectedDay = selected && days[selected]
@@ -39,6 +40,16 @@ export function useNavigation(availableDay: number) {
       window.history.pushState({ fromCalendar: true, fromList: listView }, '', nextHash)
     }
     setHash(nextHash)
+  }
+
+  function openCoupons() {
+    window.history.pushState({ ...window.history.state, couponOrigin: hash }, '', '#coupons')
+    setHash('#coupons')
+  }
+
+  function closeCoupons() {
+    if (window.history.state?.couponOrigin !== undefined) window.history.back()
+    else goToRoom()
   }
 
   function openCollection(picture?: string) {
@@ -72,6 +83,6 @@ export function useNavigation(availableDay: number) {
   return {
     hash, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom,
     collection: collection && { day: Number(collection[1]), preview: collection[2] === 'preview' },
-    openCollection, closePicture,
+    openCollection, closePicture, coupons, openCoupons, closeCoupons,
   }
 }
