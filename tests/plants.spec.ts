@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { levels, sizes, movePiece } from '../src/games/plants/game'
 
 async function play(page: Page, role: string) {
-  await page.goto(`?password=test-${role}&day=14#game-14`)
+  await page.goto(`?password=test-${role}&day=12#game-12`)
   for (const name of ['К календарю', 'Понятно', 'Начать игру']) {
     await page.getByRole('button', { name, exact: true }).click()
   }
@@ -71,7 +71,7 @@ test.describe('мобильная полка', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 568 } })
   test('перемещение касаниями и победа только после всех композиций', async ({ page }) => {
     await play(page, 'user')
-    const progress = () => page.evaluate(() => localStorage.getItem('advent-preview-day-14'))
+    const progress = () => page.evaluate(() => localStorage.getItem('advent-preview-day-12'))
     const pieces = page.getByRole('button', { name: /^(Горшок|Цветок) / })
     const positions = () => pieces.evaluateAll(items => items.map(item => item.getAttribute('aria-label')))
     const initial = await positions()
@@ -141,7 +141,7 @@ test.describe('анимации полки', () => {
 
 test('комнатные растения — три композиции и смена режима перед повтором', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 })
-  await page.goto('?password=test-user&day=14#game-14')
+  await page.goto('?password=test-user&day=12#game-12')
   const button = (name: string) => page.getByRole('button', { name, exact: true })
   await button('К календарю').click()
   await button('Понятно').click()
@@ -192,7 +192,7 @@ test('комнатные растения — три композиции и с�
 })
 
 test('после отключения лёгкого режима администратору нужны все три звезды', async ({ page }) => {
-  await page.goto('?password=test-admin&day=14#game-14')
+  await page.goto('?password=test-admin&day=12#game-12')
   await page.getByText('К календарю', { exact: true }).click()
   await expect(page.getByText(/Для победы достаточно одной звезды/)).toBeVisible()
   await page.getByText('Понятно', { exact: true }).click()

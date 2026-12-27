@@ -1,10 +1,11 @@
 import styled from 'styled-components'
 
-export const Ticket = styled.article`
+export const Ticket = styled.article<{ $rose: boolean }>`
   margin: 20px auto 4px;
   max-width: 345px;
   filter: drop-shadow(1px 4px 4px #45230545);
-  transform: rotate(-1.5deg);
+  transform: rotate(${({ $rose }) => $rose ? '1.2deg' : '-1.5deg'});
+  --paper: ${({ $rose }) => $rose ? '#ffe4df, #fff6ee 46%, #f6cfca' : '#fff5d8, #fffbed 46%, #f9e3b9'};
 `
 
 export const Paper = styled.div`
@@ -12,7 +13,7 @@ export const Paper = styled.div`
   padding: 12px 10px 0;
   background:
     repeating-linear-gradient(15deg, #9f672008 0 1px, transparent 1px 3px),
-    linear-gradient(115deg, #fff5d8, #fffbed 46%, #f9e3b9);
+    linear-gradient(115deg, var(--paper));
   color: var(--wine);
   mask:
     radial-gradient(circle at top, transparent 3px, black 3.6px) top / 10px 100% repeat-x,
