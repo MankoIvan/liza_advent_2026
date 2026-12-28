@@ -130,8 +130,15 @@ export const days = {
       coupon: 'Лиза, этот купон можно обменять у меня на косметику ❤️',
     },
   },
-  13: { game: 'tree', window: { desktop: [11, 82], mobile: [14, 89] }, postcard },
-  14: { game: 'melody', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
+  13: {
+    game: 'melody',
+    window: { desktop: [11, 82], mobile: [14, 89] },
+    postcard: {
+      description: 'Лиза, ты повторила мелодию, а я решил повторить подарок. Держи ещё один купон на косметику! ❤️',
+      coupon: 'И еще один купон на косметику ❤️',
+    },
+  },
+  14: { game: 'tree', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
   15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
 } satisfies Record<DayNumber, DayConfig>
 

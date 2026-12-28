@@ -1,11 +1,16 @@
 import styled from 'styled-components'
 
-export const Ticket = styled.article<{ $rose: boolean }>`
+const papers: Record<number, string> = {
+  12: '#ffe4df, #fff6ee 46%, #f6cfca',
+  13: '#e8dafa, #faf6ff 46%, #d7c3ef',
+}
+
+export const Ticket = styled.article<{ $day: number }>`
   margin: 20px auto 4px;
   max-width: 345px;
   filter: drop-shadow(1px 4px 4px #45230545);
-  transform: rotate(${({ $rose }) => $rose ? '1.2deg' : '-1.5deg'});
-  --paper: ${({ $rose }) => $rose ? '#ffe4df, #fff6ee 46%, #f6cfca' : '#fff5d8, #fffbed 46%, #f9e3b9'};
+  transform: rotate(${({ $day }) => $day === 12 ? '1.2deg' : '-1.5deg'});
+  --paper: ${({ $day }) => papers[$day] ?? '#fff5d8, #fffbed 46%, #f9e3b9'};
 `
 
 export const Paper = styled.div`
