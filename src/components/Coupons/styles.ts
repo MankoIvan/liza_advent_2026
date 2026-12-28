@@ -3,13 +3,14 @@ import styled from 'styled-components'
 const papers: Record<number, string> = {
   12: '#ffe4df, #fff6ee 46%, #f6cfca',
   13: '#e8dafa, #faf6ff 46%, #d7c3ef',
+  14: '#cfebdf, #f8fff8 46%, #bce0d4',
 }
 
 export const Ticket = styled.article<{ $day: number }>`
   margin: 20px auto 4px;
   max-width: 345px;
   filter: drop-shadow(1px 4px 4px #45230545);
-  transform: rotate(${({ $day }) => $day === 12 ? '1.2deg' : '-1.5deg'});
+  transform: rotate(${({ $day }) => $day % 2 === 0 ? '1.2deg' : '-1.5deg'});
   --paper: ${({ $day }) => papers[$day] ?? '#fff5d8, #fffbed 46%, #f9e3b9'};
 `
 

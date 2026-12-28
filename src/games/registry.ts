@@ -245,6 +245,22 @@ export const games = {
     layout: 'compact',
     Component: lazy(() => import('./books')),
   },
+  catfall: {
+    title: 'Котопад',
+    intro: 'Лиза, по прогнозу сегодня обильный котопад! Лови котят в коробку. Стоит двум одинаковым коснуться друг друга, и вместо них появится кот побольше.',
+    outro: 'Лиза, ты только посмотри, какой пушистый великан вырос из двух крошек! Подвиньтесь там немножко, я тоже хочу обниматься ❤️',
+    preview: {
+      src: new URL('./catfall/assets/preview.jpg', import.meta.url).href,
+      alt: 'На заснеженной улице Лиза ловит в коробку котят, падающих с неба',
+    },
+    postcard: {
+      src: new URL('./catfall/assets/postcard.jpg', import.meta.url).href,
+      alt: 'Лиза удивлённо смотрит на гигантского белого кота, который еле помещается в коробке у её ног',
+    },
+    icon: 'M3 11V3l6 4q3-1 6 0l6-4v8q3 10-9 10T3 11ZM8 12v1m8-1v1m-5 2h2l-1 1zM2 15l4 1m12 0 4-1',
+    layout: 'compact',
+    Component: lazy(() => import('./catfall')),
+  },
   unavailable: {
     title: 'Игра пока недоступна',
     intro: 'Игра для этого дня появится позже.',

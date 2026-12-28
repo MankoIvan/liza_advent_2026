@@ -16,7 +16,15 @@ export function Coupons({ tickets, onClose }: Props) {
           <Paper>
             <header>День {day} · {decemberDate(day)} декабря</header>
             <svg aria-hidden="true" width="56" height="48" viewBox="0 0 56 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-              {day === 13 ? (
+              {day === 14 ? (
+                <g fill="currentColor" stroke="none" transform="rotate(-12 28 24)">
+                  <ellipse cx="10" cy="21" rx="5" ry="7" transform="rotate(-25 10 21)" />
+                  <ellipse cx="21" cy="11" rx="5.5" ry="8" />
+                  <ellipse cx="35" cy="11" rx="5.5" ry="8" />
+                  <ellipse cx="46" cy="21" rx="5" ry="7" transform="rotate(25 46 21)" />
+                  <path d="M28 22C20 22 9 35 13 41S24 43 28 43S39 47 43 41S36 22 28 22Z" />
+                </g>
+              ) : day === 13 ? (
                 <g strokeLinecap="round">
                   <path d="M15 19 10 8l12 3 6-9 7 9 11-4-5 12" fill="#fff9ef" />
                   <path d="M12 17h32l3 28H9z" fill="#e1cef6" />

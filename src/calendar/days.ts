@@ -18,7 +18,7 @@ const postcard = {
   description: 'Пусть в декабре у тебя будет побольше таких вечеров: можно укутаться в плед, открыть книгу и никуда не спешить.',
 }
 
-export const days = {
+export const days: Record<DayNumber, DayConfig> = {
   1: {
     game: 'snake',
     window: { desktop: [19, 32], mobile: [19, 28] },
@@ -138,8 +138,15 @@ export const days = {
       coupon: 'И еще один купон на косметику ❤️',
     },
   },
-  14: { game: 'tree', window: { desktop: [38, 50], mobile: [34, 39] }, postcard },
-  15: { game: 'unavailable', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
-} satisfies Record<DayNumber, DayConfig>
+  14: {
+    game: 'catfall',
+    window: { desktop: [38, 50], mobile: [34, 39] },
+    postcard: {
+      description: 'Лиза, а под котом в коробке кое-что осталось… Ещё один купон на косметику! ❤️',
+      coupon: 'Лиза, это последний купон на косметику в этом адвенте! ❤️',
+    },
+  },
+  15: { game: 'tree', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
+}
 
 export const dayNumbers = Object.keys(days).map(Number) as DayNumber[]
