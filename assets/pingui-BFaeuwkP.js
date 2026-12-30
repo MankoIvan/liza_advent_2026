@@ -1,0 +1,1 @@
+var e=`/liza_advent_2026/assets/face-CiXG6I0V.png`,t=`/liza_advent_2026/assets/pingui-C4f0Uu2A.png`;export{e as n,t};

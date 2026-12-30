@@ -1,0 +1,1 @@
+function e(e,t=`seconds`){let n=`${Math.floor(e/600)}:${String(Math.floor(e/10)%60).padStart(2,`0`)}`;return t===`tenths`?`${n},${e%10}`:n}export{e as t};

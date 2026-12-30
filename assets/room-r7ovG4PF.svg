@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="wall"><stop stop-color="#ffe1a6"/><stop offset="1" stop-color="#cf7443"/></radialGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#213455"/><stop offset="1" stop-color="#91b5bc"/></linearGradient>
+    <pattern id="paper" width="24" height="42" patternUnits="userSpaceOnUse">
+      <path fill="#ffe2a3" opacity=".35" d="M12 3l2 6 4 2-4 2-2 6-2-6-4-2 4-2zM0 26l4 6-4 6-4-6z"/>
+    </pattern>
+    <pattern id="snow" width="54" height="59" patternUnits="userSpaceOnUse" fill="#fff6da">
+      <circle cx="6" cy="8" r="2"/><circle cx="38" cy="23" r="1.5"/><circle cx="18" cy="39" r="3"/>
+    </pattern>
+    <g id="lights" stroke="#39261e" stroke-width="3">
+      <path fill="none" d="M-10 0Q100 71 200 0"/>
+      <g fill="#fff6bd" stroke="#ffad32" stroke-width="2">
+        <circle cx="19" cy="20" r="6"/><circle cx="58" cy="33" r="6"/><circle cx="100" cy="38" r="6"/><circle cx="142" cy="31" r="6"/><circle cx="180" cy="16" r="6"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#wall)" d="M0 0h400v400H0z"/>
+  <path fill="url(#paper)" d="M0 0h400v360H0z"/>
+  <g stroke="#743720" stroke-width="5">
+    <rect x="113" y="36" width="174" height="223" rx="9" fill="#f1ac67"/>
+    <rect x="123" y="46" width="154" height="202" rx="5" fill="url(#sky)"/>
+    <path fill="url(#snow)" stroke="none" d="M126 50h148v195H126z"/>
+    <path d="M200 46v202M123 111h154M0 290h400v110H0z" fill="#9c4f31"/>
+    <path fill="#733721" d="M0 340h400v60H0z"/>
+    <path fill="#b76435" d="M0 351h400v49H0z"/>
+    <rect x="103" y="249" width="194" height="14" rx="5" fill="#f5b56b"/>
+  </g>
+  <path stroke="#783619" stroke-width="2" d="M0 370h400M0 393h400M80 351l-80 49m320-49 80 49m-200-49v49"/>
+  <ellipse cx="200" cy="370" rx="157" ry="24" fill="#922d24" stroke="#efa557" stroke-width="4"/>
+  <use href="#lights"/><use href="#lights" x="200"/>
+</svg>

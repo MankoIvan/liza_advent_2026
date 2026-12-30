@@ -1,0 +1,1 @@
+function e(e,t){return Math.abs(t-e)>=4}export{e as t};

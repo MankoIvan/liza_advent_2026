@@ -1,0 +1,1 @@
+import{d as e,l as t,r as n}from"./index-Bob_IpsX.js";var r=t();function i(){return(0,r.jsx)(n,{id:`game-page-title`,children:e.unavailable.title})}export{i as default};
