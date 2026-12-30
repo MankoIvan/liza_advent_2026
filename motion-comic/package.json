@@ -1,0 +1,19 @@
+{
+  "name": "last-window-motion-comic",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "render": "node render.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.552",
+    "@remotion/renderer": "4.0.552",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.552",
+    "typescript": "7.1.2"
+  }
+}

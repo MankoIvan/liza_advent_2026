@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { PostcardContent } from '../../calendar/days'
 import { games, type GameId, type Illustration } from '../../games/registry'
 import PostcardMusic from '../../games/melody/PostcardMusic'
+import { Outro } from '../Outro'
 import * as S from './styles'
 
 export function Postcard({ game, ...content }: PostcardContent & { game: GameId; onCoupons?: () => void }) {
   const { title, postcard: illustration, outro } = games[game]
-  return <PostcardView title={title} illustration={illustration} outro={outro} {...content} music={game === 'melody'} />
+  return <PostcardView game={game} title={title} illustration={illustration} outro={outro} {...content} />
 }
 
 type ViewProps = PostcardContent & {
@@ -14,11 +15,11 @@ type ViewProps = PostcardContent & {
   illustration: Illustration
   outro: string
   onCoupons?: () => void
-  music?: boolean
+  game?: GameId
   revealed?: boolean
 }
 
-export function PostcardView({ title, illustration, outro, description, mapUrl, coupon, onCoupons, music, revealed }: ViewProps) {
+export function PostcardView({ title, illustration, outro, description, mapUrl, coupon, onCoupons, game, revealed }: ViewProps) {
   const [shown, setHintRevealed] = useState(false)
   const hintRevealed = revealed ?? shown
   const hintRef = useRef<HTMLParagraphElement>(null)
@@ -27,15 +28,11 @@ export function PostcardView({ title, illustration, outro, description, mapUrl, 
     if (shown) hintRef.current?.focus({ preventScroll: true })
   }, [shown])
 
+  const picture = <img data-tour="picture" src={illustration.src} alt={illustration.alt} width={1040} height={693} />
+
   return (
     <S.Card tabIndex={-1} data-initial-focus>
-      {music ? <PostcardMusic /> : <img
-        data-tour="picture"
-        src={illustration.src}
-        alt={illustration.alt}
-        width={1040}
-        height={693}
-      />}
+      {game === 'melody' ? <PostcardMusic /> : game === 'tree' ? <Outro>{picture}</Outro> : picture}
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
         <p>{outro}</p>

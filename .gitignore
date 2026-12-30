@@ -23,3 +23,8 @@ dist-ssr
 *.sln
 *.sw?
 /test-results/
+
+# Локальные архивы, прежний рендерер и дубликаты исходных записей
+/archive/
+/outro/
+/motion-comic/originals/
