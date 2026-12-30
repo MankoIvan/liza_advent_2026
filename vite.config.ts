@@ -16,6 +16,11 @@ export default defineConfig(({ mode, command }) => {
   const version = command === 'build' ? Date.now() : 0
 
   return {
+    server: {
+      // Preserve Vite's default exclusions when adding private local sources.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/research/**', '**/wrapped/**'] },
+      watch: { ignored: ['**/research/**', '**/wrapped/**'] },
+    },
     plugins: [react(), {
       name: 'calendar-version',
       generateBundle() {

@@ -52,6 +52,11 @@ export function useNavigation(availableDay: number) {
     else goToRoom()
   }
 
+  function openWrapped() {
+    window.history.pushState({ fromCalendar: true }, '', '#wrapped')
+    setHash('#wrapped')
+  }
+
   function openCollection(picture?: string) {
     const nextHash = picture ? `#collection-${picture}` : '#collection'
     window.history.pushState({ fromCollection: Boolean(picture), fromCalendar: !picture }, '', nextHash)
@@ -81,7 +86,7 @@ export function useNavigation(availableDay: number) {
   }
 
   return {
-    hash, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom,
+    hash, openWrapped, day, selected, selectedDay, screen: route?.[1], listView, navigate, toggleView, returnToCalendar, goToRoom,
     collection: collection && { day: Number(collection[1]), preview: collection[2] === 'preview' },
     openCollection, closePicture, coupons, openCoupons, closeCoupons,
   }

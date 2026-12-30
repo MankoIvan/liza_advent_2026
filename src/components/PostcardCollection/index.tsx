@@ -11,10 +11,11 @@ type Props = {
   picture: 'preview' | 'postcard'
   onOpen: (picture: string) => void
   onClose: () => void
+  onWrapped?: () => void
   onBack: () => void
 }
 
-export function PostcardCollection({ collected, pictureDay, picture, onOpen, onClose, onBack }: Props) {
+export function PostcardCollection({ collected, pictureDay, picture, onOpen, onClose, onBack, onWrapped }: Props) {
   useEffect(() => {
     if (pictureDay) return
     function escape(event: KeyboardEvent) {
@@ -31,6 +32,7 @@ export function PostcardCollection({ collected, pictureDay, picture, onOpen, onC
       </S.Home>
       <h1>Коллекция открыток</h1>
     </S.Header>
+    {onWrapped && <S.Wrapped type="button" onClick={onWrapped}>✦ Advent Wrapped · Как я делал твой декабрь</S.Wrapped>}
     {collected.map(day => {
       const game = games[days[day].game]
       return <S.Day key={day}>

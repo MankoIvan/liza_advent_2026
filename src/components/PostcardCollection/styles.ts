@@ -93,3 +93,15 @@ export const Viewer = styled.dialog`
     font: 28px/1 system-ui, sans-serif;
   }
 `
+
+export const Wrapped = styled.button`
+  display: block;
+  width: min(92%, 430px);
+  margin: 22px auto 0;
+  padding: 14px;
+  color: #ffe6af;
+  background: #651a28;
+  border: 1px solid #bc975b;
+  border-radius: 30px;
+  font: 18px/1.3 Georgia, serif;
+`

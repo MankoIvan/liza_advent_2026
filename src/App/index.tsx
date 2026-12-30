@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { lazy, Suspense } from 'react'
 import type { AccessRole } from '../access'
 import type { TourState } from '../components/AuthGate'
 import { steps, stepsBeforeStart, tourDayState } from '../components/CalendarTour/steps'
@@ -14,7 +14,7 @@ import { CalendarIcon } from '../components/CalendarIcon'
 import { DayList } from '../components/DayList'
 import { PostcardCollection } from '../components/PostcardCollection'
 import { Coupons } from '../components/Coupons'
-import { CollectionButton, CouponsButton, InfoButton, ViewButton } from './styles'
+import { WrappedButton, CollectionButton, CouponsButton, InfoButton, ViewButton } from './styles'
 import { games } from '../games/registry'
 import { decemberDate } from '../calendar/dates'
 import { useSiteUpdates } from '../calendar/useSiteUpdates'
@@ -24,6 +24,8 @@ import { useNavigation } from '../calendar/navigation'
 
 import { getDayState } from '../calendar/dayState'
 import { dayNumbers, days, type DayNumber, type PostcardContent } from '../calendar/days'
+
+const AdventWrapped = lazy(() => import('../components/AdventWrapped'))
 
 export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: {
   entering: boolean
@@ -35,7 +37,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
   const { availableDay, currentDay } = useCalendarDays(role)
   const { wonDays, markWon } = useProgress()
   const {
-    collection, day, selected, selectedDay, screen, listView: fromList, navigate, toggleView,
+    hash, openWrapped, collection, day, selected, selectedDay, screen, listView: fromList, navigate, toggleView,
     returnToCalendar, goToRoom, openCollection, closePicture, coupons, openCoupons, closeCoupons,
   } = useNavigation(availableDay)
   const collected = dayNumbers.filter(number => {
@@ -48,7 +50,9 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
     return coupon ? [{ day, message: coupon }] : []
   })
   const couponDialog = coupons && tickets.length > 0 && <Coupons tickets={tickets} onClose={closeCoupons} />
-  useSiteUpdates(role, !couponDialog && !entering && tour.index === null && !selectedDay && !showCollection)
+  const albumFull = collected.length === dayNumbers.length
+  const showingWrapped = hash === '#wrapped' && albumFull && tour.index === null
+  useSiteUpdates(role, !showingWrapped && !couponDialog && !entering && tour.index === null && !selectedDay && !showCollection)
   const completed = wonDays.has(day)
   function stateForDay(number: DayNumber) {
     return getDayState(number, availableDay, currentDay, wonDays, role)
@@ -80,9 +84,16 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
     )
   }
 
+  if (showingWrapped) {
+    if (entering) return null
+    return <Suspense fallback={<p role="status">Открываем декабрь…</p>}>
+      <AdventWrapped onClose={returnToCalendar} />
+    </Suspense>
+  }
+
   if (showCollection) {
     const pictureDay = collected.find(number => number === collection.day)
-    return <PostcardCollection collected={collected} onBack={returnToCalendar}
+    return <PostcardCollection onWrapped={albumFull ? openWrapped : undefined} collected={collected} onBack={returnToCalendar}
       pictureDay={entering ? undefined : pictureDay} picture={collection.preview ? 'preview' : 'postcard'}
       onOpen={openCollection} onClose={closePicture} />
   }
@@ -104,6 +115,9 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
         <CouponsButton type="button" onClick={openCoupons} aria-label="Купоны" title="Купоны" aria-haspopup="dialog">
           <CalendarIcon name="coupons" />
         </CouponsButton>
+      )}
+      {!listView && tourIndex === null && albumFull && (
+        <WrappedButton type="button" onClick={openWrapped}>✦ Итоги</WrappedButton>
       )}
       <InfoButton data-tour="info" type="button" onClick={onOpenWelcome} aria-label="Приветственная открытка" title="Приветственная открытка" aria-haspopup="dialog">
         i

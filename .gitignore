@@ -28,3 +28,7 @@ dist-ssr
 /archive/
 /outro/
 /motion-comic/originals/
+
+# Private research and supplied ChatGPT reconstruction
+/research/
+/wrapped/

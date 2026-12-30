@@ -66,21 +66,30 @@ export const Close = styled.button`
   z-index: 1;
   top: max(8px, env(safe-area-inset-top));
   right: max(8px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid #ffdf97;
   border-radius: 50%;
-  font-size: 28px;
-  color: #fff1d2;
-  background: #2a1019d9;
+  && {
+    padding: 0;
+    border: 1px solid #ffdf97;
+    color: #fff1d2;
+    background: #2a1019d9;
+  }
 `
 
 export const Error = styled.div`
   position: absolute;
   inset: 40% 10% auto;
-  padding: 12px;
+  padding: 20px;
   background: #140c10;
-  a {
-    color: #ffda7c;
+  && button {
+    margin-top: 16px;
+    padding: 6px 12px;
+    border: 1px solid var(--shine);
+    border-radius: 26px;
+    background: #241519;
+    color: var(--cream);
   }
 `

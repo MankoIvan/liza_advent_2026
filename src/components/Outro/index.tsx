@@ -3,7 +3,7 @@ import * as S from './styles'
 
 const film = `${import.meta.env.BASE_URL}outro/star.mp4`
 
-export function Outro({ children }: { children: ReactNode }) {
+export function Outro({ children, muted }: { children: ReactNode; muted: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [failed, setFailed] = useState(false)
@@ -29,6 +29,7 @@ export function Outro({ children }: { children: ReactNode }) {
       player.src = film
     }
     // On mobile, play must run in the same gesture as the button press.
+    player.muted = muted
     void player.play().catch(() => {
       if (player.error) setFailed(true)
     })
@@ -46,8 +47,10 @@ export function Outro({ children }: { children: ReactNode }) {
         onCancel={(event) => event.stopPropagation()}
         onClose={() => video.current?.pause()}
       >
-        <S.Close type="button" onClick={() => dialog.current?.close()} aria-label="К открытке">
-          ×
+        <S.Close type="button" onClick={() => dialog.current?.close()} aria-label="К итогам">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5 5 19" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
         </S.Close>
         <video
           ref={video}
@@ -59,7 +62,8 @@ export function Outro({ children }: { children: ReactNode }) {
         />
         {failed && (
           <S.Error role="alert">
-            Не удалось загрузить фильм. <a href={film}>Открыть MP4</a>
+            <p>Лиза, с Новым годом! Фильм пока не загрузился.</p>
+            <button type="button" onClick={() => dialog.current?.close()}>Вернуться к итогам</button>
           </S.Error>
         )}
       </S.Cinema>

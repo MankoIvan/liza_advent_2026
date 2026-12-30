@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { PostcardContent } from '../../calendar/days'
 import { games, type GameId, type Illustration } from '../../games/registry'
 import PostcardMusic from '../../games/melody/PostcardMusic'
-import { Outro } from '../Outro'
 import * as S from './styles'
 
 export function Postcard({ game, ...content }: PostcardContent & { game: GameId; onCoupons?: () => void }) {
@@ -32,7 +31,7 @@ export function PostcardView({ title, illustration, outro, description, mapUrl, 
 
   return (
     <S.Card tabIndex={-1} data-initial-focus>
-      {game === 'melody' ? <PostcardMusic /> : game === 'tree' ? <Outro>{picture}</Outro> : picture}
+      {game === 'melody' ? <PostcardMusic /> : picture}
       <figcaption>
         <S.Title id="dialog-title">{title}</S.Title>
         <p>{outro}</p>

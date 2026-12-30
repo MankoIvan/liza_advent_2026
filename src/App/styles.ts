@@ -55,3 +55,14 @@ export const CollectionButton = styled(ViewButton)`
   left: auto;
   right: calc(clamp(12px, 2vw, 32px) + 52px);
 `
+
+export const WrappedButton = styled(ViewButton)`
+  left: 50%;
+  translate: -50% 0;
+  width: min(120px, calc(100vw - 240px));
+  border-radius: 30px;
+  background: #651a28;
+  font: 16px Georgia, serif;
+  white-space: nowrap;
+  @media (max-width: 311px) { display: none; }
+`
