@@ -42,11 +42,11 @@ test('администратор возвращается из купонов к
   await expect(dialog).toBeVisible()
   await expect(dialog.getByText(/из косметики/)).toBeVisible()
   const tickets = dialog.getByRole('article')
-  await expect(tickets).toHaveCount(4)
+  await expect(tickets).toHaveCount(5)
   await expect(tickets.first()).toBeInViewport({ ratio: 1 })
-  for (const day of [12, 13, 14]) {
+  for (const day of [12, 13, 14, 15]) {
     const ticket = tickets.filter({ hasText: `День ${day} · ${day + 16} декабря` })
-    await expect(ticket).toContainText('на косметику')
+    await expect(ticket).toContainText(day === 15 ? 'В твоём кабинете' : 'на косметику')
     await ticket.evaluate(node => node.scrollIntoView({ block: 'center' }))
     await expect(ticket).toBeInViewport({ ratio: 1 })
   }

@@ -4,6 +4,7 @@ const papers: Record<number, string> = {
   12: '#ffe4df, #fff6ee 46%, #f6cfca',
   13: '#e8dafa, #faf6ff 46%, #d7c3ef',
   14: '#cfebdf, #f8fff8 46%, #bce0d4',
+  15: '#cde9fa, #f7fcff 46%, #b9d9f3',
 }
 
 export const Ticket = styled.article<{ $day: number }>`

@@ -14,10 +14,6 @@ type DayConfig = {
   postcard: PostcardContent
 }
 
-const postcard = {
-  description: 'Пусть в декабре у тебя будет побольше таких вечеров: можно укутаться в плед, открыть книгу и никуда не спешить.',
-}
-
 export const days: Record<DayNumber, DayConfig> = {
   1: {
     game: 'snake',
@@ -146,7 +142,14 @@ export const days: Record<DayNumber, DayConfig> = {
       coupon: 'Лиза, это последний купон на косметику в этом адвенте! ❤️',
     },
   },
-  15: { game: 'tree', window: { desktop: [51, 21], mobile: [60, 34] }, postcard },
+  15: {
+    game: 'tree',
+    window: { desktop: [51, 21], mobile: [60, 34] },
+    postcard: {
+      description: 'Лиз, загляни под ёлку. Там последний купон, а на нём — прогноз погоды для твоего кабинета ❤️',
+      coupon: 'В твоём кабинете ожидается маленькое облачко. Дышать станет легче, а зонтик можешь оставить дома ❤️',
+    },
+  },
 }
 
 export const dayNumbers = Object.keys(days).map(Number) as DayNumber[]
