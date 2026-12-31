@@ -46,7 +46,7 @@ export const Show = styled.main`
   button { color: inherit; background: none; padding: 0; border: 0; touch-action: manipulation; }
   button:focus-visible { outline: 3px solid var(--shine); outline-offset: 3px; }
   &[data-paused=true] * { animation-play-state: paused !important; }
-  &[data-still=true] article, &[data-still=true] article :is(h1, em, p, .photo, .album button, .calendar span, .stack, .note, .stamp b, .arch, .snapshot, .checkout span, .tree span, .boss) {
+  &[data-still=true] article, &[data-still=true] article :is(h1, em, p, .photo, .album button, .calendar span, .stack, .note, .stamp b, .arch, .snapshot, .checkout span, .tree span, .boss, .ticket, .ticket b, .checks span) {
     animation: none !important;
   }
   @media (prefers-reduced-motion: reduce) {

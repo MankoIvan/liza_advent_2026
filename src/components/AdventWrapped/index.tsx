@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
+import type { AccessRole } from '../../access'
+import { useAlbum } from './album'
 import { story } from './story'
 import { Illustration } from './Scenes'
 import { useShow } from './useShow'
@@ -36,7 +38,10 @@ function Decoration() {
   </S.Sky>
 }
 
-export default function AdventWrapped({ onClose }: { onClose: () => void }) {
+type Props = { won: ReadonlySet<number>; role: AccessRole; onClose: () => void }
+
+export default function AdventWrapped({ won, role, onClose }: Props) {
+  const personal = useAlbum(won, role)
   const { index, go, automatic, scene, page, progress, paused, setPaused, quiet, sound, toggleSound, backward, still } = useShow(onClose)
   const start = useRef<{ x: number; y: number } | null>(null)
   const end = scene.id === 'film'
@@ -59,13 +64,13 @@ export default function AdventWrapped({ onClose }: { onClose: () => void }) {
     <S.Leaf ref={page} tabIndex={-1} aria-labelledby="wrapped-title"
       key={scene.id} data-back={backward}
       onPointerDown={e => {
-        start.current = e.button === 0 && e.isPrimary && !(e.target as Element).closest('dialog') ? { x:e.clientX, y:e.clientY } : null
+        start.current = e.button === 0 && e.isPrimary && !(e.target as Element).closest('dialog, a') ? { x:e.clientX, y:e.clientY } : null
       }}
       onPointerCancel={() => { start.current = null }}
       onPointerUp={e => {
         const point = start.current
         start.current = null
-        if (!point || (e.target as Element).closest('dialog')) return
+        if (!point || (e.target as Element).closest('dialog, a')) return
         const dx = e.clientX-point.x
         const dy = e.clientY-point.y
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) go(index + (dx > 0 ? -1 : 1))
@@ -77,7 +82,7 @@ export default function AdventWrapped({ onClose }: { onClose: () => void }) {
         <p>{scene.text}</p>
         {'aside' in scene && <p>{scene.aside}</p>}
       </S.Copy>
-      <Illustration index={index} scene={scene} muted={!sound} hold={() => { if (!quiet) setPaused(true) }} />
+      <Illustration personal={personal} index={index} scene={scene} muted={!sound} hold={() => { if (!quiet) setPaused(true) }} />
     </S.Leaf>
     <S.Bottom>
       {!cover && <button aria-label="Сначала" title="Сначала" onClick={() => go(0)}><Icon name="restart" /></button>}

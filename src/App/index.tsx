@@ -87,7 +87,7 @@ export default function App({ role, onOpenWelcome, onSignOut, tour, entering }: 
   if (showingWrapped) {
     if (entering) return null
     return <Suspense fallback={<p role="status">Открываем декабрь…</p>}>
-      <AdventWrapped onClose={returnToCalendar} />
+      <AdventWrapped won={wonDays} role={role} onClose={returnToCalendar} />
     </Suspense>
   }
 

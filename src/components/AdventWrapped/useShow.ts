@@ -9,6 +9,7 @@ const subscribe = (notify: () => void) => {
 }
 
 const last = story.length - 1
+const interactive = new Set(['album', 'pirates', 'deploy', 'drafts', 'favorite', 'awards', 'keepsake', 'guess-pages', 'guess-map'])
 export function useShow(onClose: () => void) {
   const quiet = useSyncExternalStore(subscribe, () => reduced.matches)
   const [index, setIndex] = useState(0)
@@ -56,7 +57,7 @@ export function useShow(onClose: () => void) {
     const stage = page.current
     if (!stage || !bar) return
     const count = stage.querySelector<HTMLElement>('[data-count]')
-    const duration = scene.id === 'album' || scene.id === 'pirates' ? 16000 : 11500
+    const duration = interactive.has(scene.id) ? 16000 : 11500
     const target = Number(count?.dataset.count)
     let finished = false
     const paint = () => {
