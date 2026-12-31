@@ -1,4 +1,4 @@
-import styled, { createGlobalStyle } from 'styled-components'
+import styled, { createGlobalStyle, keyframes } from 'styled-components'
 
 export const GlobalStyle = createGlobalStyle`
   :root {
@@ -56,6 +56,14 @@ export const CollectionButton = styled(ViewButton)`
   right: calc(clamp(12px, 2vw, 32px) + 52px);
 `
 
+const wrappedGlow = keyframes`
+  50% {
+    border-color: #ffe4a8;
+    box-shadow: 0 0 14px #ffc45b99, inset 0 0 8px #ffc45b40;
+    text-shadow: 0 0 6px #ffcf77aa;
+  }
+`
+
 export const WrappedButton = styled(ViewButton)`
   left: 50%;
   translate: -50% 0;
@@ -64,5 +72,8 @@ export const WrappedButton = styled(ViewButton)`
   background: #651a28;
   font: 16px Georgia, serif;
   white-space: nowrap;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ${wrappedGlow} 2.8s ease-in-out infinite;
+  }
   @media (max-width: 311px) { display: none; }
 `
